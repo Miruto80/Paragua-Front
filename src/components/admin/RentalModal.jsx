@@ -49,6 +49,7 @@ export default function RentalModal({ show, onClose }) {
     addDays(toDateInputValue(new Date()), 1),
   );
   const [reservationId, setReservationId] = useState("");
+  const [conMascota, setConMascota] = useState(false);
   const [guest, setGuest] = useState({
     nombres: "",
     apellidos: "",
@@ -346,6 +347,23 @@ export default function RentalModal({ show, onClose }) {
                       onChange={handleGuestChange}
                       maxLength={50}
                     />
+                  </div>
+                  <div className="col-12">
+                    <div className="form-check">
+                      <input
+                        id="rental-pet"
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={conMascota}
+                        onChange={(event) => {
+                          setConMascota(event.target.checked);
+                          setSubmitNotice("");
+                        }}
+                      />
+                      <label className="form-check-label" htmlFor="rental-pet">
+                        El huésped viaja con mascota
+                      </label>
+                    </div>
                   </div>
                 </div>
               </section>
