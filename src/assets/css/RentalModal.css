@@ -1,0 +1,171 @@
+.rental-modal {
+  background: rgb(0 0 0 / 55%);
+}
+
+.rental-modal .modal-header {
+  color: #fff;
+  background: #903c32;
+}
+
+.rental-modal .modal-dialog,
+.rental-modal .modal-content {
+  max-height: calc(100vh - 2rem);
+}
+
+.rental-modal .modal-content > form {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rental-modal-eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #f1d6c9;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rental-modal .modal-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+}
+
+.rental-modal .modal-footer {
+  flex: 0 0 auto;
+  background: #fff;
+}
+
+.rental-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rental-stepper li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border-bottom: 3px solid #e8e1db;
+  color: #766b66;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.rental-stepper li.active,
+.rental-stepper li.complete {
+  border-color: #903c32;
+  color: #903c32;
+}
+
+.rental-step-number {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 1.7rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee9e5;
+  color: #625651;
+  font-size: 0.75rem;
+}
+
+.rental-stepper li.active .rental-step-number,
+.rental-stepper li.complete .rental-step-number {
+  background: #903c32;
+  color: #fff;
+}
+
+.rental-form-section {
+  margin-top: 1.25rem;
+}
+
+.rental-form-section h3 {
+  margin: 0 0 1rem;
+  color: #243f3a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rental-room-row {
+  padding: 1rem;
+  border: 1px solid #e8e1db;
+  border-radius: 0.65rem;
+  background: #fcfaf8;
+}
+
+.rental-room-total {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  color: #243f3a;
+  font-weight: 700;
+}
+
+.rental-grand-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  background: #f5efea;
+  color: #243f3a;
+}
+
+.rental-grand-total strong {
+  color: #903c32;
+  font-size: 1.1rem;
+}
+
+.rental-payment-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e8e1db;
+  border-radius: 0.65rem;
+  color: #243f3a;
+}
+
+.rental-payment-summary strong {
+  color: #903c32;
+}
+
+.rental-payment-balance {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #766b66;
+  font-size: 0.9rem;
+}
+
+.rental-payment-balance strong {
+  color: #243f3a;
+}
+
+@media (max-width: 575.98px) {
+  .rental-stepper {
+    gap: 0.25rem;
+  }
+
+  .rental-stepper li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.55rem 0.25rem;
+    font-size: 0.72rem;
+  }
+}

@@ -7,12 +7,14 @@ import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faKey } from "@fortawesome/free-solid-svg-icons";
 import { obtenerTasaEuro } from "../../utils/Tasa";
+import RentalModal from "../../components/admin/RentalModal.jsx";
 import "../../assets/css/Admin.css";
 
 export default function Dashboard() {
     const navigate = useNavigate();
     const [tasaEuro, setTasaEuro] = useState(null);
     const [isLoadingTasa, setIsLoadingTasa] = useState(true);
+    const [showRentalModal, setShowRentalModal] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -48,7 +50,7 @@ export default function Dashboard() {
                         </p>
                     </div>
                     <div className="dashboard-view-actions">
-                        <button type="button" onClick={() => navigate("/admin/reservas")}>
+                        <button type="button" onClick={() => setShowRentalModal(true)}>
                             <FontAwesomeIcon icon={faPlus} />
                             Nuevo check-in
                         </button>
@@ -73,6 +75,10 @@ export default function Dashboard() {
                     </div>
                 </div>
             </div>
+            <RentalModal
+                show={showRentalModal}
+                onClose={() => setShowRentalModal(false)}
+            />
         </main>
     );
 }
