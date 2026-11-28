@@ -1,0 +1,47 @@
+.key-return-modal {
+  background: rgb(0 0 0 / 55%);
+}
+
+.key-return-modal .modal-dialog,
+.key-return-modal .modal-content {
+  max-height: calc(100vh - 2rem);
+}
+
+.key-return-modal .modal-content {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.key-return-modal .modal-header {
+  flex: 0 0 auto;
+  color: #fff;
+  background: #903c32;
+}
+
+.key-return-modal-eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #f1d6c9;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.key-return-modal .modal-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.key-return-modal .modal-footer {
+  flex: 0 0 auto;
+  background: #fff;
+}
+
+.key-return-result-count {
+  color: #766b66;
+  font-size: 0.85rem;
+}

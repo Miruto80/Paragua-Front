@@ -3,18 +3,18 @@ import DashboardCards from "../../components/admin/DashboardCards";
 import SalesChart from "../../components/admin/SalesChart";
 import Activity from "../../components/admin/Activity";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faKey } from "@fortawesome/free-solid-svg-icons";
 import { obtenerTasaEuro } from "../../utils/Tasa";
 import RentalModal from "../../components/admin/RentalModal.jsx";
+import KeyReturnModal from "../../components/admin/KeyReturnModal.jsx";
 import "../../assets/css/Admin.css";
 
 export default function Dashboard() {
-    const navigate = useNavigate();
     const [tasaEuro, setTasaEuro] = useState(null);
     const [isLoadingTasa, setIsLoadingTasa] = useState(true);
     const [showRentalModal, setShowRentalModal] = useState(false);
+    const [showKeyReturnModal, setShowKeyReturnModal] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -54,7 +54,7 @@ export default function Dashboard() {
                             <FontAwesomeIcon icon={faPlus} />
                             Nuevo check-in
                         </button>
-                        <button type="button" onClick={() => navigate("/admin/alquiler")}>
+                        <button type="button" onClick={() => setShowKeyReturnModal(true)}>
                             <FontAwesomeIcon icon={faKey} />
                             Entrega de llave
                         </button>
@@ -78,6 +78,10 @@ export default function Dashboard() {
             <RentalModal
                 show={showRentalModal}
                 onClose={() => setShowRentalModal(false)}
+            />
+            <KeyReturnModal
+                show={showKeyReturnModal}
+                onClose={() => setShowKeyReturnModal(false)}
             />
         </main>
     );
