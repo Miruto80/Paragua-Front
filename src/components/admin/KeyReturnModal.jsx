@@ -19,6 +19,7 @@ function normalizeSearchText(value) {
 
 export default function KeyReturnModal({ show, onClose }) {
   const [search, setSearch] = useState("");
+  const [keyReturns, setKeyReturns] = useState(demoKeyReturns);
 
   useEffect(() => {
     if (!show) return undefined;
@@ -38,11 +39,21 @@ export default function KeyReturnModal({ show, onClose }) {
   if (!show) return null;
 
   const normalizedSearch = normalizeSearchText(search);
-  const pendingKeys = demoKeyReturns
+  const pendingKeys = keyReturns
     .filter((record) => record.estado_llave === "pendiente_devolucion")
     .filter((record) =>
       normalizeSearchText(`${record.guest} ${record.room}`).includes(normalizedSearch),
     );
+
+  const markKeyAsReturned = (keyId) => {
+    setKeyReturns((currentRecords) =>
+      currentRecords.map((record) =>
+        record.id === keyId
+          ? { ...record, estado_llave: "devuelta" }
+          : record,
+      ),
+    );
+  };
 
   return (
     <div
@@ -97,6 +108,7 @@ export default function KeyReturnModal({ show, onClose }) {
                     <th scope="col">Huésped</th>
                     <th scope="col">Habitación</th>
                     <th scope="col">Estado de llave</th>
+                    <th scope="col">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -109,11 +121,21 @@ export default function KeyReturnModal({ show, onClose }) {
                           Pendiente de devolución
                         </span>
                       </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-success"
+                          aria-label={`Registrar devolución de llave de habitación ${record.room}`}
+                          onClick={() => markKeyAsReturned(record.id)}
+                        >
+                          Registrar devolución
+                        </button>
+                      </td>
                     </tr>
                   ))}
                   {pendingKeys.length === 0 && (
                     <tr>
-                      <td colSpan="3" className="py-4 text-center text-muted">
+                      <td colSpan="4" className="py-4 text-center text-muted">
                         {search
                           ? "No hay llaves pendientes que coincidan con la búsqueda."
                           : "No hay llaves pendientes de devolución."}
