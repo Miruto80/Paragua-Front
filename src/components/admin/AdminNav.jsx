@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { NavLink } from "react-router-dom";
-//import { useLogout } from "../../hooks/useLogout";
+import { useLogout } from "../../hooks/useLogout.jsx";
 import {
   faBars,
   faBed,
@@ -40,7 +40,7 @@ export default function AdminNavbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
-  //const handleLogout = useLogout();
+  const handleLogout = useLogout();
 
   return (
     <header className="admin-navbar">
@@ -136,7 +136,7 @@ export default function AdminNavbar() {
 
         <button 
           type="button"
-          // onClick={handleLogout}
+          onClick={handleLogout}
           className="btn btn-logout d-flex align-items-center"
         >
           <FontAwesomeIcon icon={faRightFromBracket} className="me-2" />

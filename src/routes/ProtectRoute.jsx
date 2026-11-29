@@ -8,14 +8,18 @@ export default function ProtectRoute({ children, rolPermitido }) {
     return <Navigate to="/login" replace />;
   }
 
+  let usuario;
   try {
-    const usuario = JSON.parse(usuarioRaw);
-
-    if (rolPermitido && usuario.rol !== rolPermitido) {
-      return <Navigate to="/" replace />;
-    }
+    usuario = JSON.parse(usuarioRaw);
   } catch {
     return <Navigate to="/login" replace />;
+  }
+
+  const rolesPermitidos = Array.isArray(rolPermitido)
+    ? rolPermitido
+    : [rolPermitido];
+  if (rolPermitido && !rolesPermitidos.includes(usuario.rol)) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

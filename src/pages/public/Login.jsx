@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { toast } from "react-toastify";
 import { 
   faUserPlus, 
   faRightToBracket, 
@@ -16,8 +17,12 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import "../../assets/css/Login.css"; 
+import { usePostFetch } from "../../hooks/usePostFetch.jsx";
 
 export default function Login() {
+  const navigate = useNavigate();
+  const { post: login, loading: loginLoading } = usePostFetch("/auth/login");
+  const { post: register, loading: registerLoading } = usePostFetch("/auth/register");
   const [isRegister, setIsRegister] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
@@ -44,12 +49,43 @@ export default function Login() {
     setRegisterData({ ...registerData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isRegister) {
-      console.log("Datos de registro:", registerData);
-    } else {
-      console.log("Datos de inicio de sesión:", loginData);
+
+    try {
+      const result = isRegister
+        ? await register({
+            cedula: registerData.cedula,
+            nombre: registerData.nombre,
+            apellido: registerData.apellido,
+            correo: registerData.correo,
+            telefono: registerData.telefono,
+            password: registerData.password,
+          })
+        : await login({
+            correo: loginData.correo,
+            password: loginData.password,
+          });
+
+      if (
+        typeof result?.accessToken !== "string" ||
+        typeof result?.refreshToken !== "string" ||
+        !result?.usuario
+      ) {
+        throw new Error("El servidor devolvió una respuesta de sesión inválida.");
+      }
+
+      localStorage.setItem("accessToken", result.accessToken);
+      localStorage.setItem("refreshToken", result.refreshToken);
+      localStorage.setItem("usuario", JSON.stringify(result.usuario));
+      toast.success(isRegister ? "Cuenta creada correctamente" : "Sesión iniciada");
+      navigate(result.usuario.rol === "cliente" ? "/" : "/admin", { replace: true });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      );
     }
   };
 
@@ -137,8 +173,8 @@ export default function Login() {
               </div>
 
               <div className="text-center">
-                <button type="submit" className="btn btn-auth-pill">
-                  Iniciar sesión
+                <button type="submit" className="btn btn-auth-pill" disabled={loginLoading}>
+                  {loginLoading ? "Ingresando..." : "Iniciar sesión"}
                 </button>
               </div>
 
@@ -262,20 +298,13 @@ export default function Login() {
               </div>
 
               <div className="text-center">
-                <button type="submit" className="btn btn-auth-pill">
-                  Registrarme
+                <button type="submit" className="btn btn-auth-pill" disabled={registerLoading}>
+                  {registerLoading ? "Creando cuenta..." : "Registrarme"}
                 </button>
               </div>
             </>
           )}
         </form>
-
-        {/* Acceso provisional al dashboard */}
-        <div className="text-center mt-4 pt-3 border-top">
-          <Link to="/admin" className="btn btn-outline-secondary btn-sm">
-            Ir al dashboard
-          </Link>
-        </div>
       </div>
     </main>
   );

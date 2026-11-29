@@ -7,20 +7,23 @@ import Reports from "../pages/admin/Reports.jsx";
 import Rent from "../pages/admin/Rent.jsx";
 import Clients from "../pages/admin/Clients.jsx";
 import Notifications from "../pages/admin/Notifications.jsx";
+import ProtectRoute from "./ProtectRoute.jsx";
 
 function AdminRoutes() {
   return (
-    <Routes>
-      <Route element={<AdminLayout />}>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="habitaciones" element={<Rooms />} />
-      <Route path="reservas" element={<Reservations />} />
-      <Route path="reportes" element={<Reports />} />
-      <Route path="alquiler" element={<Rent />} />
-      <Route path="clientes" element={<Clients />} />
-      <Route path="notificaciones" element={<Notifications />} />
-      </Route>
-    </Routes>
+    <ProtectRoute rolPermitido={["admin", "recepcionista"]}>
+      <Routes>
+        <Route element={<AdminLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="habitaciones" element={<Rooms />} />
+          <Route path="reservas" element={<Reservations />} />
+          <Route path="reportes" element={<Reports />} />
+          <Route path="alquiler" element={<Rent />} />
+          <Route path="clientes" element={<Clients />} />
+          <Route path="notificaciones" element={<Notifications />} />
+        </Route>
+      </Routes>
+    </ProtectRoute>
   );
 }
 
