@@ -21,13 +21,18 @@ const adminLinks = [
   { to: "/admin", label: "Inicio", icon: faGauge, end: true },
   { to: "/admin/habitaciones", label: "Habitaciones", icon: faBed },
   { to: "/admin/reservas", label: "Reservas", icon: faClipboardList },
-  { to: "/admin/reportes", label: "Reportes", icon: faChartLine },
+  { to: "/admin/reportes", label: "Reportes", icon: faChartLine, adminOnly: true },
   { to: "/admin/alquiler", label: "Alquiler", icon: faHouse },
   { to: "/admin/clientes", label: "Clientes", icon: faUsers },
+  { to: "/admin/usuarios", label: "Usuarios", icon: faUsers, adminOnly: true },
 ];
 
 export default function AdminNavbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+  const visibleAdminLinks = adminLinks.filter(
+    ({ adminOnly }) => !adminOnly || usuario.rol === "admin",
+  );
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -62,7 +67,7 @@ export default function AdminNavbar() {
       </div>
 
       <nav className="admin-navbar-links" aria-label="Navegación administrativa">
-        {adminLinks.map(({ to, label, icon, end }) => (
+        {visibleAdminLinks.map(({ to, label, icon, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -105,7 +110,7 @@ export default function AdminNavbar() {
               </button>
             </div>
             <nav className="admin-mobile-menu-links">
-              {adminLinks.map(({ to, label, icon, end }) => (
+              {visibleAdminLinks.map(({ to, label, icon, end }) => (
                 <NavLink
                   key={to}
                   to={to}
