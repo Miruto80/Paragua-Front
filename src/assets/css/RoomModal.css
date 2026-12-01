@@ -1,0 +1,36 @@
+.room-modal-form {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.room-modal-form .modal-header,
+.room-modal-form .modal-footer {
+  flex-shrink: 0;
+}
+
+.room-modal-form .modal-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 575.98px) {
+  .room-modal-dialog,
+  .room-modal-dialog .modal-content {
+    height: 100%;
+  }
+
+  .room-modal-dialog .modal-content {
+    max-height: 100vh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .room-modal-form .modal-body {
+    padding: 1rem;
+  }
+}

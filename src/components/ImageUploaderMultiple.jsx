@@ -6,6 +6,7 @@ export default function ImageUploaderMultiple({
   onImagesSelected,
   maxFiles = 8,
   itemLabel = "la habitación",
+  showPrimaryLabel = true,
 }) {
   const [items, setItems] = useState([]); // [{ file, preview }]
   const itemsRef = useRef(items);
@@ -86,7 +87,7 @@ export default function ImageUploaderMultiple({
                 src={item.preview}
                 alt={item.file.name}
               />
-              {index === 0 && (
+              {showPrimaryLabel && index === 0 && (
                 <span className="image-uploader-primary">Principal</span>
               )}
               <button

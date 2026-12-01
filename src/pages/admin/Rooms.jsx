@@ -76,12 +76,13 @@ export default function Rooms() {
       searchable: false,
       render: (_value, type, room) => {
         if (type !== "display") return "";
-        const firstImage = room.imagenes?.[0];
-        if (!firstImage) return '<span class="text-muted small">Sin foto</span>';
+        const principalImage = room.imagenes?.find((image) => image.principal)
+          || room.imagenes?.[0];
+        if (!principalImage) return '<span class="text-muted small">Sin foto</span>';
 
         return `
           <img
-            src="${escapeHtml(`${SERVER_URL}${firstImage.imagen}`)}"
+            src="${escapeHtml(`${SERVER_URL}${principalImage.imagen}`)}"
             alt="Habitación ${escapeHtml(room.numero)}"
             width="64"
             height="48"
