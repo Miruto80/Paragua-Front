@@ -166,6 +166,202 @@
   font-weight: 600;
 }
 
+.reservation-availability-results,
+.reservation-checkout-section,
+.reservation-checkout-summary {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.reservation-availability-results h3,
+.reservation-checkout-section h3,
+.reservation-checkout-summary h3 {
+  margin: 0;
+  color: #342d2a;
+  font-size: 1rem;
+}
+
+.reservation-availability-results > p {
+  margin: 0;
+  color: #766b66;
+}
+
+.reservation-selected-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #f0e5e1;
+  border-radius: 8px;
+}
+
+.reservation-selected-room > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.reservation-selected-room > div span,
+.reservation-payment-example span,
+.reservation-checkout-summary p {
+  color: #766b66;
+  font-size: 0.82rem;
+}
+
+.reservation-selected-room select,
+.reservation-add-room select,
+.reservation-checkout-grid input,
+.reservation-checkout-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #d6d3d1;
+  border-radius: 7px;
+  background: #fff;
+  color: #342d2a;
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+}
+
+.reservation-remove-room {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: #fbf0ee;
+  color: #934135;
+  cursor: pointer;
+}
+
+.reservation-add-room {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: #fbf8f6;
+}
+
+.reservation-add-room > label,
+.reservation-checkout-grid label {
+  display: grid;
+  gap: 0.35rem;
+  color: #766b66;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.reservation-add-room-button,
+.reservation-modal-back {
+  min-height: 42px;
+  border: 1px solid #934135;
+  border-radius: 7px;
+  background: #fff;
+  color: #934135;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.55rem 0.8rem;
+}
+
+.reservation-add-room-button:disabled,
+.reservation-modal-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.reservation-add-room-button svg {
+  margin-right: 0.45rem;
+}
+
+.reservation-checkout-section {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f0e5e1;
+}
+
+.reservation-checkout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.reservation-checkout-wide {
+  grid-column: 1 / -1;
+}
+
+.reservation-payment-example {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem;
+  border: 1px solid #e8c99a;
+  border-radius: 8px;
+  background: #fff8e9;
+  color: #704b14;
+  font-size: 0.82rem;
+}
+
+.reservation-payment-example strong {
+  color: #8c311f;
+}
+
+.reservation-checkout-summary {
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: #fbf8f6;
+}
+
+.reservation-checkout-summary p {
+  margin: 0;
+}
+
+.reservation-checkout-summary > strong {
+  color: #342d2a;
+}
+
+.reservation-checkout-summary .reservation-total-bs {
+  color: #24879b;
+}
+
+.reservation-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: #766b66;
+  font-size: 0.82rem;
+}
+
+.reservation-terms input {
+  margin-top: 0.2rem;
+  accent-color: #934135;
+}
+
+.reservation-checkout-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.reservation-modal-error,
+.reservation-modal-success {
+  margin: 0;
+  border-radius: 7px;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.reservation-modal-error {
+  background: #fff0ee;
+  color: #9c2f21;
+}
+
+.reservation-modal-success {
+  background: #eaf8f5;
+  color: #176f60;
+}
+
 @media (max-width: 560px) {
   .reservation-modal .room-reservation-fields {
     grid-template-columns: 1fr;
@@ -178,5 +374,25 @@
   .reservation-modal-header,
   .reservation-modal-form {
     padding: 1.15rem;
+  }
+
+  .reservation-selected-room {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .reservation-selected-room > div {
+    grid-column: 1 / -1;
+  }
+
+  .reservation-checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-checkout-wide {
+    grid-column: auto;
+  }
+
+  .reservation-checkout-actions {
+    grid-template-columns: 1fr;
   }
 }

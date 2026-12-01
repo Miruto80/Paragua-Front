@@ -1,0 +1,141 @@
+.reservation-checkout-page {
+  min-height: 65vh;
+  padding: 2.5rem 1rem;
+  background: #fbf8f6;
+}
+
+.reservation-checkout-card {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #eadbd7;
+  border-radius: 14px;
+  background: #fff;
+  color: #342d2a;
+  box-shadow: 0 12px 36px rgba(37, 27, 24, 0.12);
+}
+
+.reservation-checkout-header {
+  padding: 1.5rem 1.5rem 1rem;
+  border-bottom: 1px solid #f0e5e1;
+}
+
+.reservation-checkout-header h1 {
+  margin: 0.35rem 0 0;
+  color: #342d2a;
+  font-size: 1.6rem;
+}
+
+.reservation-checkout-header p {
+  margin: 0.4rem 0 0;
+  color: #766b66;
+}
+
+.reservation-checkout-card > .reservation-modal-success,
+.reservation-checkout-card > .reservation-modal-error,
+.reservation-checkout-card > [role="status"] {
+  display: block;
+  margin: 1rem 1.5rem 0;
+}
+
+.reservation-checkout-home-link {
+  display: inline-block;
+  margin: 1rem 1.5rem 1.5rem;
+  color: #934135;
+  font-weight: 700;
+}
+
+.reservation-guest-overlay {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 1rem;
+  background: rgba(36, 29, 27, 0.62);
+}
+
+.reservation-guest-dialog {
+  width: min(500px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid #eadbd7;
+  border-radius: 12px;
+  background: #fff;
+  color-scheme: light;
+  box-shadow: 0 20px 60px rgba(37, 27, 24, 0.24);
+}
+
+.reservation-guest-dialog h2 {
+  margin: 0;
+  color: #342d2a;
+  font-size: 1.25rem;
+}
+
+.reservation-guest-dialog > p {
+  margin: 0.5rem 0 1rem;
+  color: #766b66;
+}
+
+.reservation-guest-dialog form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.reservation-guest-dialog label {
+  display: grid;
+  gap: 0.35rem;
+  color: #766b66;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reservation-guest-dialog input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #d6d3d1;
+  border-radius: 7px;
+  background: #fff;
+  padding: 0.55rem 0.65rem;
+  color: #342d2a;
+  color-scheme: light;
+  font: inherit;
+}
+
+.reservation-guest-dialog small {
+  color: #9c2f21;
+  font-weight: 500;
+}
+
+.reservation-guest-dialog button {
+  min-height: 46px;
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 7px;
+  background: #33a6bd;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .reservation-checkout-page {
+    padding: 1rem 0.5rem;
+  }
+
+  .reservation-checkout-card {
+    border-radius: 10px;
+  }
+
+  .reservation-checkout-header {
+    padding: 1.15rem;
+  }
+
+  .reservation-guest-dialog {
+    padding: 1.15rem;
+  }
+}

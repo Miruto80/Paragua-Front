@@ -51,7 +51,7 @@ export default function RoomFeatureCard({ capacity = 2 }) {
     { label: "Piso", value: room.piso === 0 ? "Planta baja" : `Piso ${room.piso}` },
     {
       label: "Tarifa por persona",
-      value: `$${Number(room.precio_por_persona).toFixed(2)}`,
+      value: `€${Number(room.precio_por_persona).toFixed(2)}`,
     },
     {
       label: "Descripción",
@@ -132,6 +132,7 @@ export default function RoomFeatureCard({ capacity = 2 }) {
       </div>
       <ReservationModal
         open={isReservationOpen}
+        room={room}
         capacity={capacity}
         onClose={() => setIsReservationOpen(false)}
       />

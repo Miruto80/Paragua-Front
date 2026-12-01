@@ -92,7 +92,7 @@ export default function Reservations() {
     {
       title: "Monto total",
       data: "monto_total",
-      render: (amount) => `$${Number(amount).toFixed(2)}`,
+      render: (amount) => `€${Number(amount).toFixed(2)}`,
     },
     {
       title: "Modalidad",
