@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHouse } from "@fortawesome/free-solid-svg-icons";
+import { faHouse, faPlus } from "@fortawesome/free-solid-svg-icons";
+import RentalModal from "../../components/admin/RentalModal.jsx";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 
@@ -40,6 +42,7 @@ function formatDate(value) {
 }
 
 export default function Rent() {
+  const [showRentalModal, setShowRentalModal] = useState(false);
   const { data: alquileres, loading, error } = useGetFetch("/alquileres");
 
   const columns = [
@@ -126,6 +129,14 @@ export default function Rent() {
               <FontAwesomeIcon icon={faHouse} className="text-primary me-2" />
               Alquileres
             </h3>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowRentalModal(true)}
+            >
+              <FontAwesomeIcon icon={faPlus} className="me-2" />
+              Nuevo check-in
+            </button>
           </div>
 
           <ReusableDataTable
@@ -154,6 +165,10 @@ export default function Rent() {
           />
         </div>
       </div>
+      <RentalModal
+        show={showRentalModal}
+        onClose={() => setShowRentalModal(false)}
+      />
     </div>
   );
 }
