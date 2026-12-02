@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBed, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
-import ReservationModal from "./ReservationModal.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { SERVER_URL } from "../../services/api.js";
 
@@ -16,7 +15,7 @@ const roomFeatures = [
 ];
 
 export default function RoomFeatureCard({ capacity = 2 }) {
-  const [isReservationOpen, setIsReservationOpen] = useState(false);
+  const navigate = useNavigate();
   const { data: room, loading, error } = useGetFetch(
     `/habitaciones/capacidad/${capacity}`,
   );
@@ -125,17 +124,11 @@ export default function RoomFeatureCard({ capacity = 2 }) {
           type="button"
           disabled={room.estatus === "inactiva"}
           title={room.estatus === "inactiva" ? "La habitación no está disponible para reserva." : undefined}
-          onClick={() => setIsReservationOpen(true)}
+          onClick={() => navigate(`/reserva/habitaciones?habitacion=${room.id}&capacidad=${capacity}`)}
         >
           {room.estatus === "inactiva" ? "No disponible" : "Solicitar Reserva"}
         </button>
       </div>
-      <ReservationModal
-        open={isReservationOpen}
-        room={room}
-        capacity={capacity}
-        onClose={() => setIsReservationOpen(false)}
-      />
     </article>
   );
 }
