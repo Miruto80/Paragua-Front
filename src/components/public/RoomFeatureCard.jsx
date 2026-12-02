@@ -123,11 +123,11 @@ export default function RoomFeatureCard({ capacity = 2 }) {
         <button
           className="room-feature-action"
           type="button"
-          disabled={room.estatus !== "activa"}
-          title={room.estatus !== "activa" ? "La habitación no está disponible para reserva." : undefined}
+          disabled={room.estatus === "inactiva"}
+          title={room.estatus === "inactiva" ? "La habitación no está disponible para reserva." : undefined}
           onClick={() => setIsReservationOpen(true)}
         >
-          {room.estatus === "activa" ? "Solicitar Reserva" : "No disponible"}
+          {room.estatus === "inactiva" ? "No disponible" : "Solicitar Reserva"}
         </button>
       </div>
       <ReservationModal

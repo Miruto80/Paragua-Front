@@ -45,7 +45,6 @@ function hasValidReservation(reservation) {
     reservation &&
     /^\d{4}-\d{2}-\d{2}$/.test(reservation.checkIn) &&
     /^\d{4}-\d{2}-\d{2}$/.test(reservation.checkOut) &&
-    Number(reservation.primaryRoomId) > 0 &&
     Array.isArray(reservation.rooms) &&
     reservation.rooms.length > 0
   );
@@ -124,10 +123,6 @@ export default function ReservationCheckout() {
         setAvailabilityError(
           `La habitación ${unavailableRooms.map(({ numero }) => numero).join(", ")} ya no está disponible para esas fechas. Vuelve a seleccionar las fechas y habitaciones.`,
         );
-        return;
-      }
-      if (!availableIds.has(Number(reservation.primaryRoomId))) {
-        setAvailabilityError("La habitación seleccionada ya no está disponible.");
         return;
       }
       setAvailabilityConfirmed(true);
