@@ -2,6 +2,7 @@ import { useFormik } from "formik";
 import { useState } from "react";
 import * as Yup from "yup";
 import { usePostFetch } from "../hooks/usePostFetch.jsx";
+import { formatearTelefonoVenezolano } from "../utils/Telefono.js";
 
 const guestSchema = Yup.object({
   nombres: Yup.string().trim().required("Ingresa tus nombres"),
@@ -116,9 +117,15 @@ export default function GuestDataModal({ show, onConfirm }) {
             <input
               name="telefono"
               type="tel"
+              inputMode="numeric"
+              pattern="04[0-9]{2}-[0-9]{7}"
+              maxLength={12}
               placeholder="0412-1234567"
               value={formik.values.telefono}
-              onChange={formik.handleChange}
+              onChange={(event) => formik.setFieldValue(
+                "telefono",
+                formatearTelefonoVenezolano(event.target.value),
+              )}
               onBlur={formik.handleBlur}
               required
             />

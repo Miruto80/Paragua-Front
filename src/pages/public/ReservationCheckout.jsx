@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import GuestDataModal from "../../components/GuestModal.jsx";
 import api from "../../services/api.js";
 import { obtenerTasaEuro } from "../../utils/Tasa.js";
+import { formatearTelefonoVenezolano } from "../../utils/Telefono.js";
 import "../../assets/css/ReservationModal.css";
 import "../../assets/css/ReservationCheckout.css";
 
@@ -330,12 +331,14 @@ export default function ReservationCheckout() {
                 <input
                   name="telefono"
                   type="tel"
+                  inputMode="numeric"
                   placeholder="0412-1234567"
                   pattern="04[0-9]{2}-[0-9]{7}"
+                  maxLength={12}
                   value={payment.telefono}
                   onChange={(event) => setPayment((current) => ({
                     ...current,
-                    telefono: event.target.value,
+                    telefono: formatearTelefonoVenezolano(event.target.value),
                   }))}
                   required
                 />
