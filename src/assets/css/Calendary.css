@@ -64,6 +64,150 @@
   text-decoration: none;
 }
 
+.dashboard-calendar .fc .fc-daygrid-day-frame {
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-calendar .fc .fc-daygrid-day:hover .fc-daygrid-day-frame {
+  background-color: #ededed !important;
+}
+
+.dashboard-calendar .fc .fc-daygrid-day {
+  cursor: pointer;
+}
+
+.dashboard-calendar .fc .fc-daygrid-day:focus-within .fc-daygrid-day-frame {
+  background-color: #ededed !important;
+}
+
+.dashboard-calendar .fc .fc-daygrid-day:hover .fc-daygrid-day-number {
+  color: #16483f;
+  font-weight: 700;
+}
+
+.dashboard-calendar .fc-event {
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+}
+
+.dashboard-calendar .reservation-cancelled {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.dashboard-calendar-status {
+  margin: 0.75rem 0 0;
+  color: #66706e;
+  font-size: 0.82rem;
+}
+
+.dashboard-calendar-error {
+  color: #a12626;
+}
+
+.dashboard-calendar-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(24 38 35 / 58%);
+}
+
+.dashboard-calendar-modal {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3rem rgb(20 34 31 / 28%);
+}
+
+.dashboard-calendar-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.dashboard-calendar-modal-header h2 {
+  margin: 0.25rem 0 0;
+  color: #243f3a;
+  font-size: 1.25rem;
+}
+
+.dashboard-calendar-modal-label {
+  color: #1d5b50;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dashboard-calendar-modal-close {
+  border: 0;
+  background: transparent;
+  color: #66706e;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.dashboard-calendar-modal-body {
+  padding: 1.25rem;
+}
+
+.dashboard-calendar-modal-body dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.dashboard-calendar-modal-body dl div {
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #f7f9f8;
+}
+
+.dashboard-calendar-modal-body dt {
+  color: #66706e;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.dashboard-calendar-modal-body dd {
+  margin: 0.2rem 0 0;
+  color: #243f3a;
+  font-weight: 600;
+}
+
+.dashboard-calendar-status-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  color: #fff;
+  font-size: 0.78rem;
+}
+
+.dashboard-calendar-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.dashboard-calendar-modal-actions button {
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.55rem 1rem;
+  background: #1d5b50;
+  color: #fff;
+}
+
 @media (max-width: 575.98px) {
   .dashboard-calendar {
     margin: 1rem 0;
@@ -78,5 +222,9 @@
 
   .dashboard-calendar .fc .fc-toolbar-title {
     font-size: 0.95rem;
+  }
+
+  .dashboard-calendar-modal-body dl {
+    grid-template-columns: 1fr;
   }
 }
