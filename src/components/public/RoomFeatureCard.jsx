@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBed, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faBed, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
@@ -29,15 +29,26 @@ export default function RoomFeatureCard({ capacity = 2 }) {
   }
 
   if (error || !room || Array.isArray(room)) {
-    const message = error?.response?.status === 404
+    const notFound = error?.response?.status === 404 || (!error && (!room || Array.isArray(room)));
+    const message = notFound
       ? `No hay una habitación registrada para ${capacity} personas.`
       : error?.response?.data?.message || "No se pudo cargar la habitación.";
 
     return (
-      <div className="rooms-invalid-category" role="alert">
-        <h2>Habitación no disponible</h2>
+      <section className="room-feature-empty" role="alert">
+        <span className="room-feature-empty-icon" aria-hidden="true">
+          <FontAwesomeIcon icon={faBed} />
+        </span>
+        <p className="room-feature-empty-eyebrow">
+          {notFound ? "No encontramos esa opción" : "Algo salió mal"}
+        </p>
+        <h2>{notFound ? "No hay habitaciones para esta capacidad" : "Habitación no disponible"}</h2>
         <p>{message}</p>
-      </div>
+        <Link className="room-feature-empty-action" to="/habitaciones">
+          <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+          Ver todas las habitaciones
+        </Link>
+      </section>
     );
   }
 
