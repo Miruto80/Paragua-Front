@@ -41,7 +41,8 @@ export default function ReusableDataTable({
   onQuote,
   onProduction,
   onImagePreview,
-  onToggleEstatus
+  onToggleEstatus,
+  onCancel
 }) {
   DataTable.use(DT);
   const containerRef = useRef(null);
@@ -61,6 +62,7 @@ export default function ReusableDataTable({
       const productionBtn = e.target.closest(".btn-produccion");
       const imagePreviewBtn = e.target.closest(".btn-image-preview");
       const toggleEstatusBtn = e.target.closest(".btn-toggle-estatus");
+      const cancelBtn = e.target.closest(".btn-cancelar-reserva");
 
       if (editBtn && onEdit) onEdit(editBtn.dataset.id);
       if (delBtn && onDelete) onDelete(delBtn.dataset.id);
@@ -74,11 +76,12 @@ export default function ReusableDataTable({
       if (toggleEstatusBtn && onToggleEstatus) {
         onToggleEstatus(toggleEstatusBtn.dataset.id, toggleEstatusBtn.dataset.estatus);
       }
+      if (cancelBtn && onCancel) onCancel(cancelBtn.dataset.id);
     };
 
     container.addEventListener("click", handleClick);
     return () => container.removeEventListener("click", handleClick);
-  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus]);
+  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel]);
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error?.message || error} />;
