@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePostFetch } from "../../hooks/usePostFetch.jsx";
+import { obtenerTasaEuro } from "../../utils/Tasa.js";
 import "../../assets/css/RentalModal.css";
 
 function toDateInputValue(date) {
@@ -93,6 +94,7 @@ export default function RentalModal({
     initialReservationId ? `Reserva #${initialReservationId}` : "",
   );
   const [registerPayment, setRegisterPayment] = useState(false);
+  const [exchangeRateState, setExchangeRateState] = useState(null);
   const [clientLookupCedula, setClientLookupCedula] = useState("");
   const [conMascota, setConMascota] = useState(false);
   const [guest, setGuest] = useState({
@@ -172,12 +174,34 @@ export default function RentalModal({
     }).slice(0, 8)
     : [];
   const confirmedPayments = (reservationData?.reserva?.pagos || [])
-    .filter((paymentRecord) => paymentRecord.estado === "confirmado");
+    .filter((paymentRecord) => (
+      paymentRecord.estado === "confirmado" &&
+      (paymentRecord.tipo === undefined || paymentRecord.tipo === "pago")
+    ));
   const confirmedPaymentsByCurrency = confirmedPayments.reduce((totals, paymentRecord) => {
     totals[paymentRecord.moneda] = (totals[paymentRecord.moneda] || 0) +
       Number(paymentRecord.monto);
     return totals;
   }, {});
+  const confirmedPaymentsInEuroCents = confirmedPayments.reduce((total, paymentRecord) => {
+    const amount = Number(paymentRecord.monto);
+    if (paymentRecord.moneda === "EUR") {
+      return total + Math.round(amount * 100);
+    }
+    if (paymentRecord.moneda === "VES") {
+      const rate = Number(paymentRecord.tasa_cambio);
+      if (Number.isFinite(rate) && rate > 0) {
+        return total + Math.round((amount / rate) * 100);
+      }
+    }
+    return total;
+  }, 0);
+  const confirmedPaymentsHaveUnsupportedCurrency = confirmedPayments.some((paymentRecord) => (
+    paymentRecord.moneda !== "EUR" &&
+    !(paymentRecord.moneda === "VES" &&
+      Number.isFinite(Number(paymentRecord.tasa_cambio)) &&
+      Number(paymentRecord.tasa_cambio) > 0)
+  ));
   const normalizedCedula = guest.cedula.trim();
   const searchedCedula = clientLookupCedula === normalizedCedula;
   const existingClient =
@@ -238,6 +262,37 @@ export default function RentalModal({
   } = usePostFetch("/alquileres");
 
   useEffect(() => {
+    if (!registerPayment || exchangeRateState) {
+      return undefined;
+    }
+    let active = true;
+    obtenerTasaEuro().then((value) => {
+      if (!active) return;
+      const rate = Number(value);
+      setExchangeRateState({
+        rate: Number.isFinite(rate) && rate > 0 ? rate : null,
+        error: Number.isFinite(rate) && rate > 0
+          ? ""
+          : "No se pudo obtener la tasa oficial del euro. Intenta de nuevo.",
+      });
+    }).catch(() => {
+      if (active) {
+        setExchangeRateState({
+          rate: null,
+          error: "No se pudo obtener la tasa oficial del euro. Intenta de nuevo.",
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [registerPayment, exchangeRateState]);
+  const exchangeRate = exchangeRateState?.rate || null;
+  const exchangeRateError = exchangeRateState?.error || "";
+  const exchangeRateLoading = Boolean(registerPayment && !exchangeRateState);
+
+  useEffect(() => {
     if (!show) return undefined;
 
     const handleKeyDown = (event) => {
@@ -255,18 +310,31 @@ export default function RentalModal({
   if (!show) return null;
 
   const nights = stayNights;
-  const total = rentalRooms.reduce(
-    (sum, room) =>
-      sum +
-      Number(room.cantidad_personas || 0) *
-        Number(room.precio_por_persona || 0) *
-        nights,
+  const total = reservationData
+    ? Number(reservationData.monto_total)
+    : rentalRooms.reduce(
+      (sum, room) =>
+        sum +
+        Number(room.cantidad_personas || 0) *
+          Number(room.precio_por_persona || 0) *
+          nights,
+      0,
+    );
+  const confirmedPaymentsInEuros = confirmedPaymentsInEuroCents / 100;
+  const balanceBeforeCurrentPayment = Math.max(
+    total - (reservationData ? confirmedPaymentsInEuros : 0),
     0,
   );
+  const currentPaymentInEuros = Number(payment.monto || 0);
   const pendingBalance = Math.max(
-    total - (registerPayment ? Number(payment.monto || 0) : 0),
+    balanceBeforeCurrentPayment -
+      (registerPayment ? currentPaymentInEuros : 0),
     0,
   );
+  const maxPaymentAmount = balanceBeforeCurrentPayment;
+  const paymentAmountInBolivares = exchangeRate
+    ? Number((Number(payment.monto || 0) * exchangeRate).toFixed(2))
+    : null;
 
   const handleGuestChange = (event) => {
     const { name, value } = event.target;
@@ -370,6 +438,7 @@ export default function RentalModal({
   };
 
   const clearReservationSelection = () => {
+    setExchangeRateState(null);
     setReservationSearchTerm("");
     setReservationId("");
     setReservationLookupId("");
@@ -384,6 +453,7 @@ export default function RentalModal({
       resetReservationFields();
       setStep(1);
     }
+    setExchangeRateState(null);
     setReservationSearchTerm(value);
     setReservationId("");
     setReservationLookupId("");
@@ -393,6 +463,7 @@ export default function RentalModal({
   const handleSelectReservation = (reservation) => {
     const id = String(reservation.id);
     const clientName = `${reservation.cliente?.nombres || ""} ${reservation.cliente?.apellidos || ""}`.trim();
+    if (id !== reservationId) setExchangeRateState(null);
     setReservationSearchTerm(`Reserva #${id}${clientName ? ` · ${clientName}` : ""}`);
     setReservationId(id);
     if (id === reservationLookupId) {
@@ -440,6 +511,14 @@ export default function RentalModal({
       setSubmitNotice("Esta reserva ya tiene un alquiler registrado.");
       return;
     }
+    if (registerPayment && !exchangeRate) {
+      setSubmitNotice(exchangeRateError || "Espera a que se cargue la tasa oficial del euro.");
+      return;
+    }
+    if (registerPayment && reservationData && confirmedPaymentsHaveUnsupportedCurrency) {
+      setSubmitNotice("No se puede calcular el saldo porque hay un pago confirmado sin tasa de cambio válida.");
+      return;
+    }
 
     const payload = {
       cliente: {
@@ -469,7 +548,7 @@ export default function RentalModal({
         metodo_pago: payment.metodo_pago,
         monto: Number(payment.monto),
         referencia: payment.referencia,
-        moneda: "VES",
+        moneda: "EUR",
       };
     }
     if (reservationData) payload.reserva_id = Number(reservationId);
@@ -893,6 +972,16 @@ export default function RentalModal({
                             Esta reserva no tiene pagos confirmados.
                           </p>
                         )}
+                        {confirmedPaymentsHaveUnsupportedCurrency ? (
+                            <p className="alert alert-warning mt-2 mb-0" role="alert">
+                              No se puede calcular el saldo en euros porque hay un pago confirmado sin tasa de cambio válida.
+                            </p>
+                        ) : (
+                            <div className="small mt-2">
+                              <div>Total abonado: €{formatCurrency(confirmedPaymentsInEuros)}</div>
+                              <div>Saldo de la reserva: €{formatCurrency(balanceBeforeCurrentPayment)}</div>
+                            </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1040,7 +1129,7 @@ export default function RentalModal({
                           </div>
                           <div className="col-sm-3">
                             <label className="form-label" htmlFor={`rental-room-price-${room.id}`}>
-                              Precio por persona (Bs.)
+                              Precio por persona (€)
                             </label>
                             <input
                               id={`rental-room-price-${room.id}`}
@@ -1050,7 +1139,7 @@ export default function RentalModal({
                             />
                           </div>
                           <div className="col-sm-2">
-                            <span className="form-label d-block">Total (Bs.)</span>
+                            <span className="form-label d-block">Total (€)</span>
                             <output className="rental-room-total">
                               {formatCurrency(roomTotal)}
                             </output>
@@ -1083,7 +1172,7 @@ export default function RentalModal({
               {step === 2 && (
               <div className="rental-grand-total" aria-live="polite">
                 <span>Total del alquiler</span>
-                <strong>Bs. {formatCurrency(total)}</strong>
+                <strong>€ {formatCurrency(total)}</strong>
               </div>
               )}
 
@@ -1092,7 +1181,7 @@ export default function RentalModal({
                   <h3 id="payment-section-title">Forma de pago</h3>
                   <div className="rental-payment-summary">
                     <span>Total del alquiler</span>
-                    <strong>Bs. {formatCurrency(total)}</strong>
+                    <strong>€ {formatCurrency(total)}</strong>
                   </div>
                   <div className="form-check mt-3">
                     <input
@@ -1100,7 +1189,14 @@ export default function RentalModal({
                       className="form-check-input"
                       type="checkbox"
                       checked={registerPayment}
-                      onChange={(event) => setRegisterPayment(event.target.checked)}
+                      disabled={Boolean(
+                        balanceBeforeCurrentPayment <= 0 ||
+                        (reservationData && confirmedPaymentsHaveUnsupportedCurrency)
+                      )}
+                      onChange={(event) => {
+                        setRegisterPayment(event.target.checked);
+                        setSubmitNotice("");
+                      }}
                     />
                     <label className="form-check-label" htmlFor="rental-register-payment">
                       Registrar un pago de liquidación ahora
@@ -1130,7 +1226,7 @@ export default function RentalModal({
                     </div>
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="rental-payment-amount">
-                        Monto recibido (Bs.)
+                        Monto recibido (€)
                       </label>
                       <input
                         id="rental-payment-amount"
@@ -1138,7 +1234,7 @@ export default function RentalModal({
                         type="number"
                         className="form-control"
                         min="0.01"
-                        max={total || undefined}
+                        max={maxPaymentAmount > 0 ? maxPaymentAmount : undefined}
                         step="0.01"
                         value={payment.monto}
                         onChange={handlePaymentChange}
@@ -1163,8 +1259,37 @@ export default function RentalModal({
                   </div>
                   <div className="rental-payment-balance mt-3">
                     <span>Saldo pendiente</span>
-                    <strong>Bs. {formatCurrency(pendingBalance)}</strong>
+                    <strong>
+                      {reservationData && confirmedPaymentsHaveUnsupportedCurrency
+                        ? "No disponible"
+                        : `€ ${formatCurrency(pendingBalance)}`}
+                    </strong>
                   </div>
+                  {registerPayment && (
+                    <p className="form-text mb-0 mt-2">
+                      El pago se registra en euros. Equivalente a bolívares:
+                      {" "}{paymentAmountInBolivares === null
+                        ? "calculando..."
+                        : `Bs. ${formatCurrency(paymentAmountInBolivares)}`}
+                      {exchangeRateLoading
+                        ? " Consultando tasa..."
+                        : exchangeRate
+                          ? ` Tasa actual: ${formatCurrency(exchangeRate)} Bs./€`
+                          : ""}
+                      {exchangeRateError && (
+                        <>
+                          {" "}{exchangeRateError}{" "}
+                          <button
+                            type="button"
+                            className="btn btn-link btn-sm p-0 align-baseline"
+                            onClick={() => setExchangeRateState(null)}
+                          >
+                            Reintentar
+                          </button>
+                        </>
+                      )}
+                    </p>
+                  )}
                   </>
                   ) : (
                     <p className="form-text mb-0 mt-2">
