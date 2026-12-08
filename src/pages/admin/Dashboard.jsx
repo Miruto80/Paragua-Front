@@ -4,16 +4,15 @@ import SalesChart from "../../components/admin/SalesChart";
 import Activity from "../../components/admin/Activity";
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faKey } from "@fortawesome/free-solid-svg-icons";
+import { faKey } from "@fortawesome/free-solid-svg-icons";
 import { obtenerTasaEuro } from "../../utils/Tasa";
-import RentalModal from "../../components/admin/RentalModal.jsx";
+import CheckInAction from "../../components/admin/CheckInAction.jsx";
 import KeyReturnModal from "../../components/admin/KeyReturnModal.jsx";
 import "../../assets/css/Admin.css";
 
 export default function Dashboard() {
     const [tasaEuro, setTasaEuro] = useState(null);
     const [isLoadingTasa, setIsLoadingTasa] = useState(true);
-    const [showRentalModal, setShowRentalModal] = useState(false);
     const [showKeyReturnModal, setShowKeyReturnModal] = useState(false);
 
     useEffect(() => {
@@ -50,10 +49,7 @@ export default function Dashboard() {
                         </p>
                     </div>
                     <div className="dashboard-view-actions">
-                        <button type="button" onClick={() => setShowRentalModal(true)}>
-                            <FontAwesomeIcon icon={faPlus} />
-                            Nuevo check-in
-                        </button>
+                        <CheckInAction />
                         <button type="button" onClick={() => setShowKeyReturnModal(true)}>
                             <FontAwesomeIcon icon={faKey} />
                             Entrega de llave
@@ -75,10 +71,6 @@ export default function Dashboard() {
                     </div>
                 </div>
             </div>
-            <RentalModal
-                show={showRentalModal}
-                onClose={() => setShowRentalModal(false)}
-            />
             <KeyReturnModal
                 show={showKeyReturnModal}
                 onClose={() => setShowKeyReturnModal(false)}

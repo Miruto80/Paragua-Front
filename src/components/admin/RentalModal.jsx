@@ -6,6 +6,8 @@ import {
   faPlus,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
+import { useGetFetch } from "../../hooks/useGetFetch.jsx";
+import { usePostFetch } from "../../hooks/usePostFetch.jsx";
 import "../../assets/css/RentalModal.css";
 
 function toDateInputValue(date) {
@@ -31,7 +33,14 @@ function getNightCount(checkIn, checkOut) {
 }
 
 function createRoomRow(id) {
-  return { id, numero: "", cantidad_personas: "1", precio_por_persona: "" };
+  return {
+    id,
+    habitacion_id: "",
+    numero: "",
+    capacidad: "",
+    cantidad_personas: "1",
+    precio_por_persona: "",
+  };
 }
 
 function formatCurrency(value) {
@@ -41,7 +50,17 @@ function formatCurrency(value) {
   });
 }
 
-export default function RentalModal({ show, onClose }) {
+function getErrorMessage(error) {
+  const response = error?.response?.data;
+  const validationErrors = response?.errors
+    ?.map(({ msg }) => msg)
+    .filter(Boolean);
+
+  if (validationErrors?.length) return validationErrors.join(". ");
+  return response?.message || "No se pudo completar la operación.";
+}
+
+export default function RentalModal({ show, onClose, onSaved }) {
   const [step, setStep] = useState(1);
   const stepContentRef = useRef(null);
   const [checkIn, setCheckIn] = useState(() => toDateInputValue(new Date()));
@@ -49,6 +68,7 @@ export default function RentalModal({ show, onClose }) {
     addDays(toDateInputValue(new Date()), 1),
   );
   const [reservationId, setReservationId] = useState("");
+  const [clientLookupCedula, setClientLookupCedula] = useState("");
   const [conMascota, setConMascota] = useState(false);
   const [guest, setGuest] = useState({
     nombres: "",
@@ -70,12 +90,98 @@ export default function RentalModal({ show, onClose }) {
     referencia: "",
   });
   const [submitNotice, setSubmitNotice] = useState("");
+  const [reservationLookupId, setReservationLookupId] = useState("");
+  const {
+    data: reservationLookup,
+    loading: reservationLoading,
+    error: reservationError,
+    refetch: refetchReservation,
+  } = useGetFetch(
+    reservationLookupId
+      ? `/alquileres/reserva/${reservationLookupId}`
+      : null,
+  );
+  const {
+    data: clientLookup,
+    loading: clientLoading,
+    error: clientError,
+    refetch: refetchClient,
+  } = useGetFetch(
+    clientLookupCedula
+      ? `/clientes/cedula/${encodeURIComponent(clientLookupCedula)}`
+      : null,
+  );
+  const reservationData =
+    reservationLookupId === reservationId &&
+    !reservationLoading &&
+    !reservationError &&
+    Number(reservationLookup?.reserva?.id) === Number(reservationLookupId)
+      ? reservationLookup
+      : null;
+  const normalizedCedula = guest.cedula.trim();
+  const searchedCedula = clientLookupCedula === normalizedCedula;
+  const existingClient =
+    searchedCedula &&
+    !clientLoading &&
+    !clientError &&
+    clientLookup?.cedula?.trim() === normalizedCedula
+      ? clientLookup
+      : null;
+  const clientNotFound =
+    searchedCedula &&
+    !clientLoading &&
+    clientError?.response?.status === 404;
+  const clientSearchReady = Boolean(existingClient || clientNotFound);
+  const clientData = reservationData?.cliente || existingClient;
+  const canEditGuestDetails = Boolean(reservationData || clientSearchReady);
+  const stayCheckIn = reservationData?.fecha_entrada || checkIn;
+  const stayCheckOut = reservationData?.fecha_salida || checkOut;
+  const stayNights = getNightCount(stayCheckIn, stayCheckOut);
+  const reservationRoom = reservationData?.habitaciones?.[0];
+  const rentalRooms = reservationRoom
+    ? [{
+      ...createRoomRow(1),
+      habitacion_id: String(reservationRoom.habitacion_id),
+      numero: reservationRoom.numero || "",
+      capacidad: String(reservationData.reserva.habitacion?.capacidad || ""),
+      cantidad_personas: String(reservationRoom.cantidad_personas),
+      precio_por_persona: String(reservationRoom.precio_por_persona),
+    }]
+    : rooms;
+  const guestData = clientData
+    ? {
+      ...guest,
+      nombres: clientData.nombres || "",
+      apellidos: clientData.apellidos || "",
+      cedula: clientData.cedula || "",
+      telefono: clientData.telefono || "",
+    }
+    : guest;
+  const hasPet = reservationData
+    ? Boolean(reservationData.con_mascota)
+    : conMascota;
+  const roomsEndpoint =
+    !reservationData &&
+    stayCheckIn &&
+    stayCheckOut &&
+    stayNights > 0
+      ? `/habitaciones/disponibles?fecha_entrada=${stayCheckIn}&fecha_salida=${stayCheckOut}`
+      : null;
+  const {
+    data: availableRooms,
+    loading: availableRoomsLoading,
+    error: availableRoomsError,
+  } = useGetFetch(roomsEndpoint);
+  const {
+    post: postRental,
+    loading: submitting,
+  } = usePostFetch("/alquileres");
 
   useEffect(() => {
     if (!show) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !submitting) onClose();
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -84,12 +190,12 @@ export default function RentalModal({ show, onClose }) {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.classList.remove("modal-open");
     };
-  }, [show, onClose]);
+  }, [show, onClose, submitting]);
 
   if (!show) return null;
 
-  const nights = getNightCount(checkIn, checkOut);
-  const total = rooms.reduce(
+  const nights = stayNights;
+  const total = rentalRooms.reduce(
     (sum, room) =>
       sum +
       Number(room.cantidad_personas || 0) *
@@ -101,17 +207,61 @@ export default function RentalModal({ show, onClose }) {
 
   const handleGuestChange = (event) => {
     const { name, value } = event.target;
-    setGuest((currentGuest) => ({ ...currentGuest, [name]: value }));
+    if (name === "cedula") {
+      setClientLookupCedula("");
+      setGuest((currentGuest) => ({
+        ...currentGuest,
+        cedula: value,
+        nombres: "",
+        apellidos: "",
+        telefono: "",
+      }));
+    } else {
+      setGuest((currentGuest) => ({ ...currentGuest, [name]: value }));
+    }
+    setSubmitNotice("");
+  };
+
+  const handleLookupClient = () => {
+    const cedula = guest.cedula.trim();
+    if (!cedula) {
+      setSubmitNotice("Escribe primero la cédula del huésped.");
+      return;
+    }
+    if (cedula === clientLookupCedula) {
+      refetchClient();
+      return;
+    }
+    setClientLookupCedula(cedula);
     setSubmitNotice("");
   };
 
   const handleRoomChange = (id, event) => {
     const { name, value } = event.target;
-    setRooms((currentRooms) =>
-      currentRooms.map((room) =>
-        room.id === id ? { ...room, [name]: value } : room,
-      ),
-    );
+    if (name === "habitacion_id") {
+      const selectedRoom = availableRooms?.find(
+        (room) => String(room.id) === value,
+      );
+      setRooms((currentRooms) => currentRooms.map((room) => (
+        room.id === id
+          ? {
+            ...room,
+            habitacion_id: value,
+            numero: selectedRoom?.numero || "",
+            capacidad: selectedRoom ? String(selectedRoom.capacidad) : "",
+            precio_por_persona: selectedRoom
+              ? String(selectedRoom.precio_por_persona)
+              : "",
+          }
+          : room
+      )));
+    } else {
+      setRooms((currentRooms) =>
+        currentRooms.map((room) =>
+          room.id === id ? { ...room, [name]: value } : room,
+        ),
+      );
+    }
     setSubmitNotice("");
   };
 
@@ -132,7 +282,46 @@ export default function RentalModal({ show, onClose }) {
     setSubmitNotice("");
   };
 
+  const handleLookupReservation = () => {
+    const id = Number(reservationId);
+    if (!Number.isInteger(id) || id < 1) {
+      setSubmitNotice("Escribe un número de reserva válido para consultarla.");
+      return;
+    }
+    if (String(id) === reservationLookupId) {
+      refetchReservation();
+      return;
+    }
+    setReservationId(String(id));
+    setReservationLookupId(String(id));
+    setSubmitNotice("");
+  };
+
+  const handleReservationIdChange = (event) => {
+    const value = event.target.value;
+    setReservationId(value);
+    setReservationLookupId("");
+    if (reservationData) {
+      setCheckIn(toDateInputValue(new Date()));
+      setCheckOut(addDays(toDateInputValue(new Date()), 1));
+      setRooms([createRoomRow(1)]);
+      setConMascota(false);
+      setGuest((currentGuest) => ({
+        ...currentGuest,
+        nombres: "",
+        apellidos: "",
+        cedula: "",
+        telefono: "",
+      }));
+    }
+    setSubmitNotice("");
+  };
+
   const handleNext = () => {
+    if (step === 1 && !canEditGuestDetails) {
+      setSubmitNotice("Busca la cédula del huésped antes de continuar.");
+      return;
+    }
     const invalidField = stepContentRef.current?.querySelector(":invalid");
     if (invalidField) {
       invalidField.reportValidity();
@@ -143,15 +332,59 @@ export default function RentalModal({ show, onClose }) {
     setStep((currentStep) => Math.min(currentStep + 1, 3));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (step < 3) {
       handleNext();
       return;
     }
-    setSubmitNotice(
-      "No se guardó ningún dato: la conexión con el backend aún está pendiente.",
-    );
+    if (reservationId && !reservationData) {
+      setSubmitNotice("Consulta la reserva antes de registrar el check-in.");
+      return;
+    }
+    if (reservationData?.alquiler_existente) {
+      setSubmitNotice("Esta reserva ya tiene un alquiler registrado.");
+      return;
+    }
+
+    const payload = {
+      cliente: {
+        nombres: guestData.nombres,
+        apellidos: guestData.apellidos,
+        cedula: guestData.cedula,
+        telefono: guestData.telefono,
+      },
+      fecha_entrada: stayCheckIn,
+      fecha_salida: stayCheckOut,
+      habitaciones: rentalRooms.map((room) => ({
+        habitacion_id: Number(room.habitacion_id),
+        cantidad_personas: Number(room.cantidad_personas),
+        precio_por_persona: Number(room.precio_por_persona),
+      })),
+      nacionalidad: guestData.nacionalidad,
+      edad: guestData.edad === "" ? undefined : Number(guestData.edad),
+      estado_civil: guestData.estado_civil,
+      ocupacion: guestData.ocupacion,
+      procedencia: guestData.procedencia,
+      direccion: guestData.direccion,
+      vehiculo_numero: guestData.vehiculo_numero,
+      con_mascota: hasPet,
+      pago: {
+        metodo_pago: payment.metodo_pago,
+        monto: Number(payment.monto),
+        referencia: payment.referencia,
+        moneda: "VES",
+      },
+    };
+    if (reservationData) payload.reserva_id = Number(reservationId);
+
+    try {
+      await postRental(payload);
+      await onSaved?.();
+      onClose();
+    } catch (error) {
+      setSubmitNotice(getErrorMessage(error));
+    }
   };
 
   return (
@@ -161,7 +394,7 @@ export default function RentalModal({ show, onClose }) {
       aria-modal="true"
       aria-labelledby="rental-modal-title"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !submitting) onClose();
       }}
     >
       <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -179,6 +412,7 @@ export default function RentalModal({ show, onClose }) {
                 className="btn-close btn-close-white"
                 aria-label="Cerrar"
                 onClick={onClose}
+                disabled={submitting}
               />
             </div>
 
@@ -213,156 +447,214 @@ export default function RentalModal({ show, onClose }) {
               {step === 1 && (
               <section className="rental-form-section" aria-labelledby="guest-section-title">
                 <h3 id="guest-section-title">Datos del huésped</h3>
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-names">Nombres</label>
-                    <input
-                      id="rental-names"
-                      name="nombres"
-                      className="form-control"
-                      value={guest.nombres}
-                      onChange={handleGuestChange}
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-surnames">Apellidos</label>
-                    <input
-                      id="rental-surnames"
-                      name="apellidos"
-                      className="form-control"
-                      value={guest.apellidos}
-                      onChange={handleGuestChange}
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <label className="form-label" htmlFor="rental-id">Cédula / documento</label>
-                    <input
-                      id="rental-id"
-                      name="cedula"
-                      className="form-control"
-                      value={guest.cedula}
-                      onChange={handleGuestChange}
-                      maxLength={30}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <label className="form-label" htmlFor="rental-phone">Teléfono</label>
-                    <input
-                      id="rental-phone"
-                      name="telefono"
-                      type="tel"
-                      className="form-control"
-                      value={guest.telefono}
-                      onChange={handleGuestChange}
-                      maxLength={30}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <label className="form-label" htmlFor="rental-nationality">Nacionalidad</label>
-                    <input
-                      id="rental-nationality"
-                      name="nacionalidad"
-                      className="form-control"
-                      value={guest.nacionalidad}
-                      onChange={handleGuestChange}
-                      maxLength={80}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label" htmlFor="rental-age">Edad</label>
-                    <input
-                      id="rental-age"
-                      name="edad"
-                      type="number"
-                      min="0"
-                      max="120"
-                      className="form-control"
-                      value={guest.edad}
-                      onChange={handleGuestChange}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label" htmlFor="rental-civil-status">Estado civil</label>
-                    <select
-                      id="rental-civil-status"
-                      name="estado_civil"
-                      className="form-select"
-                      value={guest.estado_civil}
-                      onChange={handleGuestChange}
-                    >
-                      <option value="">Seleccionar</option>
-                      <option value="soltero">Soltero/a</option>
-                      <option value="casado">Casado/a</option>
-                      <option value="divorciado">Divorciado/a</option>
-                      <option value="viudo">Viudo/a</option>
-                      <option value="union_libre">Unión libre</option>
-                      <option value="otro">Otro</option>
-                    </select>
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-occupation">Ocupación</label>
-                    <input
-                      id="rental-occupation"
-                      name="ocupacion"
-                      className="form-control"
-                      value={guest.ocupacion}
-                      onChange={handleGuestChange}
-                      maxLength={100}
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-origin">Procedencia</label>
-                    <input
-                      id="rental-origin"
-                      name="procedencia"
-                      className="form-control"
-                      value={guest.procedencia}
-                      onChange={handleGuestChange}
-                      maxLength={150}
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-address">Dirección</label>
-                    <input
-                      id="rental-address"
-                      name="direccion"
-                      className="form-control"
-                      value={guest.direccion}
-                      onChange={handleGuestChange}
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="rental-vehicle">Vehículo N.º</label>
-                    <input
-                      id="rental-vehicle"
-                      name="vehiculo_numero"
-                      className="form-control"
-                      value={guest.vehiculo_numero}
-                      onChange={handleGuestChange}
-                      maxLength={50}
-                    />
-                  </div>
-                  <div className="col-12">
-                    <div className="form-check">
+                <div className="rental-guest-block rental-guest-search">
+                  <h4>Identificación</h4>
+                  <div className="row g-3 align-items-end">
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-id">Cédula / documento</label>
                       <input
-                        id="rental-pet"
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={conMascota}
-                        onChange={(event) => {
-                          setConMascota(event.target.checked);
-                          setSubmitNotice("");
-                        }}
+                        id="rental-id"
+                        name="cedula"
+                        className="form-control"
+                        value={guestData.cedula}
+                        onChange={handleGuestChange}
+                        maxLength={30}
+                        readOnly={Boolean(reservationData)}
+                        required
                       />
-                      <label className="form-check-label" htmlFor="rental-pet">
-                        El huésped viaja con mascota
-                      </label>
+                    </div>
+                    <div className="col-md-4 col-lg-3">
+                      <button
+                        type="button"
+                        className="btn btn-outline-primary w-100"
+                        onClick={handleLookupClient}
+                        disabled={clientLoading || Boolean(reservationData)}
+                      >
+                        {clientLoading ? "Buscando..." : "Buscar cliente"}
+                      </button>
+                    </div>
+                    {existingClient && (
+                      <div className="col-12">
+                        <p className="alert alert-success mb-0" role="status">
+                          Cliente encontrado. Sus datos se cargaron automáticamente.
+                        </p>
+                      </div>
+                    )}
+                    {clientNotFound && (
+                      <div className="col-12">
+                        <p className="alert alert-info mb-0" role="status">
+                          No hay un cliente registrado con esa cédula. Completa sus datos.
+                        </p>
+                      </div>
+                    )}
+                    {clientError && !clientNotFound && searchedCedula && (
+                      <div className="col-12">
+                        <p className="alert alert-danger mb-0" role="alert">
+                          {getErrorMessage(clientError)}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rental-guest-block">
+                  <h4>Datos personales y contacto</h4>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-names">Nombres</label>
+                      <input
+                        id="rental-names"
+                        name="nombres"
+                        className="form-control"
+                        value={guestData.nombres}
+                        onChange={handleGuestChange}
+                        maxLength={100}
+                        readOnly={!canEditGuestDetails || Boolean(clientData)}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-surnames">Apellidos</label>
+                      <input
+                        id="rental-surnames"
+                        name="apellidos"
+                        className="form-control"
+                        value={guestData.apellidos}
+                        onChange={handleGuestChange}
+                        maxLength={100}
+                        readOnly={!canEditGuestDetails || Boolean(clientData)}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-phone">Teléfono</label>
+                      <input
+                        id="rental-phone"
+                        name="telefono"
+                        type="tel"
+                        className="form-control"
+                        value={guestData.telefono}
+                        onChange={handleGuestChange}
+                        maxLength={30}
+                        readOnly={!canEditGuestDetails || Boolean(clientData)}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-nationality">Nacionalidad</label>
+                      <input
+                        id="rental-nationality"
+                        name="nacionalidad"
+                        className="form-control"
+                        value={guest.nacionalidad}
+                        onChange={handleGuestChange}
+                        maxLength={80}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label" htmlFor="rental-age">Edad</label>
+                      <input
+                        id="rental-age"
+                        name="edad"
+                        type="number"
+                        min="0"
+                        max="120"
+                        className="form-control"
+                        value={guest.edad}
+                        onChange={handleGuestChange}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-md-8">
+                      <label className="form-label" htmlFor="rental-civil-status">Estado civil</label>
+                      <select
+                        id="rental-civil-status"
+                        name="estado_civil"
+                        className="form-select"
+                        value={guest.estado_civil}
+                        onChange={handleGuestChange}
+                        disabled={!canEditGuestDetails}
+                      >
+                        <option value="">Seleccionar</option>
+                        <option value="soltero">Soltero/a</option>
+                        <option value="casado">Casado/a</option>
+                        <option value="divorciado">Divorciado/a</option>
+                        <option value="viudo">Viudo/a</option>
+                        <option value="union_libre">Unión libre</option>
+                        <option value="otro">Otro</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rental-guest-block">
+                  <h4>Información adicional</h4>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-occupation">Ocupación</label>
+                      <input
+                        id="rental-occupation"
+                        name="ocupacion"
+                        className="form-control"
+                        value={guest.ocupacion}
+                        onChange={handleGuestChange}
+                        maxLength={100}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label" htmlFor="rental-origin">Procedencia</label>
+                      <input
+                        id="rental-origin"
+                        name="procedencia"
+                        className="form-control"
+                        value={guest.procedencia}
+                        onChange={handleGuestChange}
+                        maxLength={150}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-md-8">
+                      <label className="form-label" htmlFor="rental-address">Dirección</label>
+                      <input
+                        id="rental-address"
+                        name="direccion"
+                        className="form-control"
+                        value={guest.direccion}
+                        onChange={handleGuestChange}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label" htmlFor="rental-vehicle">Vehículo N.º</label>
+                      <input
+                        id="rental-vehicle"
+                        name="vehiculo_numero"
+                        className="form-control"
+                        value={guest.vehiculo_numero}
+                        onChange={handleGuestChange}
+                        maxLength={50}
+                        disabled={!canEditGuestDetails}
+                      />
+                    </div>
+                    <div className="col-12">
+                      <div className="form-check">
+                        <input
+                          id="rental-pet"
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={hasPet}
+                          disabled={Boolean(reservationData) || !canEditGuestDetails}
+                          onChange={(event) => {
+                            setConMascota(event.target.checked);
+                            setSubmitNotice("");
+                          }}
+                        />
+                        <label className="form-check-label" htmlFor="rental-pet">
+                          El huésped viaja con mascota
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -384,15 +676,43 @@ export default function RentalModal({ show, onClose }) {
                       className="form-control"
                       placeholder="N.º de reserva"
                       value={reservationId}
-                      onChange={(event) => {
-                        setReservationId(event.target.value);
-                        setSubmitNotice("");
-                      }}
+                      onChange={handleReservationIdChange}
                     />
                     <div className="form-text">
                       Déjalo vacío para un alquiler presencial sin reserva.
                     </div>
                   </div>
+                  <div className="col-md-3 d-flex align-items-end">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary w-100"
+                      onClick={handleLookupReservation}
+                      disabled={reservationLoading}
+                    >
+                      {reservationLoading ? "Consultando..." : "Consultar reserva"}
+                    </button>
+                  </div>
+                  {reservationError && reservationLookupId === reservationId && (
+                    <div className="col-12">
+                      <p className="alert alert-danger mb-0" role="alert">
+                        {getErrorMessage(reservationError)}
+                      </p>
+                    </div>
+                  )}
+                  {reservationData?.alquiler_existente && (
+                    <div className="col-12">
+                      <p className="alert alert-warning mb-0" role="alert">
+                        Esta reserva ya tiene un alquiler registrado.
+                      </p>
+                    </div>
+                  )}
+                  {reservationData && !reservationData.alquiler_existente && (
+                    <div className="col-12">
+                      <p className="alert alert-info mb-0" role="status">
+                        Reserva consultada. Se cargaron los datos del huésped y la estadía.
+                      </p>
+                    </div>
+                  )}
                 </div>
                 <div className="row g-3 mb-4">
                   <div className="col-sm-4">
@@ -401,8 +721,9 @@ export default function RentalModal({ show, onClose }) {
                       id="rental-check-in"
                       type="date"
                       className="form-control"
-                      value={checkIn}
+                      value={stayCheckIn}
                       onChange={handleCheckInChange}
+                      disabled={Boolean(reservationData)}
                       required
                     />
                   </div>
@@ -412,12 +733,13 @@ export default function RentalModal({ show, onClose }) {
                       id="rental-check-out"
                       type="date"
                       className="form-control"
-                      min={checkIn ? addDays(checkIn, 1) : undefined}
-                      value={checkOut}
+                      min={stayCheckIn ? addDays(stayCheckIn, 1) : undefined}
+                      value={stayCheckOut}
                       onChange={(event) => {
                         setCheckOut(event.target.value);
                         setSubmitNotice("");
                       }}
+                      disabled={Boolean(reservationData)}
                       required
                     />
                   </div>
@@ -434,26 +756,42 @@ export default function RentalModal({ show, onClose }) {
 
                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                   <h4 className="h6 mb-0">Habitaciones</h4>
-                  <button
-                    type="button"
-                    className="btn btn-outline-dark btn-sm"
-                    onClick={() => {
-                      setRooms((currentRooms) => [
-                        ...currentRooms,
-                        createRoomRow(
-                          Math.max(0, ...currentRooms.map((room) => room.id)) + 1,
-                        ),
-                      ]);
-                      setSubmitNotice("");
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faPlus} className="me-2" />
-                    Agregar habitación
-                  </button>
+                  {!reservationData && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-dark btn-sm"
+                      onClick={() => {
+                        setRooms((currentRooms) => [
+                          ...currentRooms,
+                          createRoomRow(
+                            Math.max(0, ...currentRooms.map((room) => room.id)) + 1,
+                          ),
+                        ]);
+                        setSubmitNotice("");
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faPlus} className="me-2" />
+                      Agregar habitación
+                    </button>
+                  )}
                 </div>
 
+                {availableRoomsError && !reservationData && (
+                  <p className="alert alert-danger" role="alert">
+                    {getErrorMessage(availableRoomsError)}
+                  </p>
+                )}
+                {!availableRoomsLoading &&
+                  !availableRoomsError &&
+                  !reservationData &&
+                  (availableRooms || []).length === 0 && (
+                    <p className="alert alert-info" role="status">
+                      No hay habitaciones disponibles para estas fechas.
+                    </p>
+                  )}
+
                 <div className="d-grid gap-3">
-                  {rooms.map((room, index) => {
+                  {rentalRooms.map((room, index) => {
                     const roomTotal =
                       Number(room.cantidad_personas || 0) *
                       Number(room.precio_por_persona || 0) *
@@ -466,15 +804,39 @@ export default function RentalModal({ show, onClose }) {
                             <label className="form-label" htmlFor={`rental-room-number-${room.id}`}>
                               Hab. N.º
                             </label>
-                            <input
+                            <select
                               id={`rental-room-number-${room.id}`}
-                              name="numero"
-                              className="form-control"
-                              value={room.numero}
+                              name="habitacion_id"
+                              className="form-select"
+                              value={room.habitacion_id}
                               onChange={(event) => handleRoomChange(room.id, event)}
-                              maxLength={20}
+                              disabled={Boolean(reservationData)}
                               required
-                            />
+                            >
+                              {reservationRoom && (
+                                <option value={reservationRoom.habitacion_id}>
+                                  {reservationRoom.numero}
+                                </option>
+                              )}
+                              <option value="">
+                                {availableRoomsLoading
+                                  ? "Buscando habitaciones..."
+                                  : "Seleccionar habitación"}
+                              </option>
+                              {(availableRooms || [])
+                                .filter((availableRoom) => (
+                                  String(availableRoom.id) === room.habitacion_id ||
+                                  !rooms.some((otherRoom) => (
+                                    otherRoom.id !== room.id &&
+                                    otherRoom.habitacion_id === String(availableRoom.id)
+                                  ))
+                                ))
+                                .map((availableRoom) => (
+                                  <option key={availableRoom.id} value={availableRoom.id}>
+                                    {availableRoom.numero} · capacidad {availableRoom.capacidad}
+                                  </option>
+                                ))}
+                            </select>
                           </div>
                           <div className="col-sm-3">
                             <label className="form-label" htmlFor={`rental-room-guests-${room.id}`}>
@@ -486,9 +848,10 @@ export default function RentalModal({ show, onClose }) {
                               type="number"
                               className="form-control"
                               min="1"
-                              max="7"
+                              max={room.capacidad || 7}
                               value={room.cantidad_personas}
                               onChange={(event) => handleRoomChange(room.id, event)}
+                              disabled={Boolean(reservationData)}
                               required
                             />
                           </div>
@@ -498,14 +861,9 @@ export default function RentalModal({ show, onClose }) {
                             </label>
                             <input
                               id={`rental-room-price-${room.id}`}
-                              name="precio_por_persona"
-                              type="number"
                               className="form-control"
-                              min="0"
-                              step="0.01"
                               value={room.precio_por_persona}
-                              onChange={(event) => handleRoomChange(room.id, event)}
-                              required
+                              readOnly
                             />
                           </div>
                           <div className="col-sm-2">
@@ -520,7 +878,7 @@ export default function RentalModal({ show, onClose }) {
                               className="btn btn-outline-danger"
                               aria-label={`Quitar habitación ${index + 1}`}
                               title="Quitar habitación"
-                              disabled={rooms.length === 1}
+                              disabled={rooms.length === 1 || Boolean(reservationData)}
                               onClick={() => {
                                 setRooms((currentRooms) =>
                                   currentRooms.filter((item) => item.id !== room.id),
@@ -615,14 +973,19 @@ export default function RentalModal({ show, onClose }) {
               </div>
 
               {submitNotice && (
-                <p className="alert alert-warning mt-3 mb-0" role="status">
+              <p className="alert alert-danger mt-3 mb-0" role="alert">
                   {submitNotice}
                 </p>
               )}
             </div>
 
             <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" onClick={onClose}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onClose}
+                disabled={submitting}
+              >
                 Cancelar
               </button>
               <div className="d-flex gap-2">
@@ -649,8 +1012,12 @@ export default function RentalModal({ show, onClose }) {
                     <FontAwesomeIcon icon={faArrowRight} className="ms-2" />
                   </button>
                 ) : (
-                  <button type="submit" className="btn btn-dark">
-                    Registrar alquiler
+                  <button
+                    type="submit"
+                    className="btn btn-dark"
+                    disabled={submitting || Boolean(reservationData?.alquiler_existente)}
+                  >
+                  {submitting ? "Registrando..." : "Registrar alquiler"}
                   </button>
                 )}
               </div>

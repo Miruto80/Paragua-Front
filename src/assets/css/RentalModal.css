@@ -99,6 +99,27 @@
   font-weight: 700;
 }
 
+.rental-guest-block {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #e8e1db;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.rental-guest-block h4 {
+  margin: 0 0 0.85rem;
+  color: #766b66;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rental-guest-search {
+  background: #fcfaf8;
+}
+
 .rental-room-row {
   padding: 1rem;
   border: 1px solid #e8e1db;
@@ -157,6 +178,10 @@
 }
 
 @media (max-width: 575.98px) {
+  .rental-guest-block {
+    padding: 0.8rem;
+  }
+
   .rental-stepper {
     gap: 0.25rem;
   }
