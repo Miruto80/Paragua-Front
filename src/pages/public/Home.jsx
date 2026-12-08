@@ -1,3 +1,4 @@
+import RevealUp from "../../components/animations/RevealUp.jsx";
 import Hero from "../../components/public/Hero.jsx";
 import Features from "../../components/public/Features.jsx";
 import Gallery from "../../components/public/Gallery.jsx";
@@ -12,24 +13,24 @@ export default function Home() {
       <div className="home-section">
         <Hero />
       </div>
-      <div className="home-section">
+      <RevealUp className="home-section" delay={0.08}>
         <Features />
-      </div>
-      <div className="home-section">
+      </RevealUp>
+      <RevealUp className="home-section" delay={0.12}>
         <FeaturedRooms />
-      </div>
-      <div className="home-section">
+      </RevealUp>
+      <RevealUp className="home-section" delay={0.08}>
         <About />
-      </div>
-      <div className="home-section">
+      </RevealUp>
+      <RevealUp className="home-section" delay={0.08}>
         <Gallery />
-      </div>
-      <div className="home-section">
+      </RevealUp>
+      <RevealUp className="home-section" delay={0.08}>
         <AreasOfInterested />
-      </div>
-      <div className="home-section">
+      </RevealUp>
+      <RevealUp className="home-section" delay={0.08}>
         <Ubication />
-      </div>
+      </RevealUp>
     </main>
   );
 }

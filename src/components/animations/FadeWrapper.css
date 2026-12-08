@@ -1,0 +1,48 @@
+.fade-wrapper-beach {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  animation: fade-wrapper-beach-wash 800ms ease-in-out both;
+}
+
+.fade-wrapper-beach__cutout {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fade-wrapper-beach-reveal 800ms ease-in-out both;
+}
+
+@keyframes fade-wrapper-beach-wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  15%,
+  78% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-wrapper-beach-reveal {
+  0% {
+    transform: scale(0.035);
+  }
+
+  22% {
+    transform: scale(0.08);
+  }
+
+  78% {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-wrapper-beach {
+    display: none;
+  }
+}
