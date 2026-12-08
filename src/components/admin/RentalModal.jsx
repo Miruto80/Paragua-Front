@@ -50,6 +50,12 @@ function formatCurrency(value) {
   });
 }
 
+function formatReservationDate(value) {
+  if (!value) return "—";
+  const [year, month, day] = String(value).slice(0, 10).split("-");
+  return `${day}/${month}/${year}`;
+}
+
 function getErrorMessage(error) {
   const response = error?.response?.data;
   const validationErrors = response?.errors
@@ -60,14 +66,33 @@ function getErrorMessage(error) {
   return response?.message || "No se pudo completar la operación.";
 }
 
-export default function RentalModal({ show, onClose, onSaved }) {
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export default function RentalModal({
+  show,
+  onClose,
+  onSaved,
+  initialReservationId,
+}) {
   const [step, setStep] = useState(1);
   const stepContentRef = useRef(null);
   const [checkIn, setCheckIn] = useState(() => toDateInputValue(new Date()));
   const [checkOut, setCheckOut] = useState(() =>
     addDays(toDateInputValue(new Date()), 1),
   );
-  const [reservationId, setReservationId] = useState("");
+  const [reservationId, setReservationId] = useState(
+    initialReservationId ? String(initialReservationId) : "",
+  );
+  const [reservationSearchTerm, setReservationSearchTerm] = useState(
+    initialReservationId ? `Reserva #${initialReservationId}` : "",
+  );
+  const [registerPayment, setRegisterPayment] = useState(false);
   const [clientLookupCedula, setClientLookupCedula] = useState("");
   const [conMascota, setConMascota] = useState(false);
   const [guest, setGuest] = useState({
@@ -90,7 +115,14 @@ export default function RentalModal({ show, onClose, onSaved }) {
     referencia: "",
   });
   const [submitNotice, setSubmitNotice] = useState("");
-  const [reservationLookupId, setReservationLookupId] = useState("");
+  const [reservationLookupId, setReservationLookupId] = useState(
+    initialReservationId ? String(initialReservationId) : "",
+  );
+  const {
+    data: availableReservations,
+    loading: availableReservationsLoading,
+    error: availableReservationsError,
+  } = useGetFetch("/reservas");
   const {
     data: reservationLookup,
     loading: reservationLoading,
@@ -118,6 +150,34 @@ export default function RentalModal({ show, onClose, onSaved }) {
     Number(reservationLookup?.reserva?.id) === Number(reservationLookupId)
       ? reservationLookup
       : null;
+  const eligibleReservations = (Array.isArray(availableReservations)
+    ? availableReservations
+    : []
+  ).filter((reservation) => (
+    ["confirmada", "pendiente"].includes(reservation.estado) &&
+    !reservation.alquiler
+  ));
+  const normalizedReservationSearch = normalizeSearchText(reservationSearchTerm);
+  const matchingReservations = normalizedReservationSearch
+    ? eligibleReservations.filter((reservation) => {
+      const client = reservation.cliente;
+      const searchableData = normalizeSearchText([
+        reservation.id,
+        client?.cedula,
+        client?.nombres,
+        client?.apellidos,
+        `${client?.nombres || ""} ${client?.apellidos || ""}`,
+      ].join(" "));
+      return searchableData.includes(normalizedReservationSearch);
+    }).slice(0, 8)
+    : [];
+  const confirmedPayments = (reservationData?.reserva?.pagos || [])
+    .filter((paymentRecord) => paymentRecord.estado === "confirmado");
+  const confirmedPaymentsByCurrency = confirmedPayments.reduce((totals, paymentRecord) => {
+    totals[paymentRecord.moneda] = (totals[paymentRecord.moneda] || 0) +
+      Number(paymentRecord.monto);
+    return totals;
+  }, {});
   const normalizedCedula = guest.cedula.trim();
   const searchedCedula = clientLookupCedula === normalizedCedula;
   const existingClient =
@@ -203,7 +263,10 @@ export default function RentalModal({ show, onClose, onSaved }) {
         nights,
     0,
   );
-  const pendingBalance = Math.max(total - Number(payment.monto || 0), 0);
+  const pendingBalance = Math.max(
+    total - (registerPayment ? Number(payment.monto || 0) : 0),
+    0,
+  );
 
   const handleGuestChange = (event) => {
     const { name, value } = event.target;
@@ -282,37 +345,60 @@ export default function RentalModal({ show, onClose, onSaved }) {
     setSubmitNotice("");
   };
 
-  const handleLookupReservation = () => {
-    const id = Number(reservationId);
-    if (!Number.isInteger(id) || id < 1) {
-      setSubmitNotice("Escribe un número de reserva válido para consultarla.");
-      return;
-    }
-    if (String(id) === reservationLookupId) {
-      refetchReservation();
-      return;
-    }
-    setReservationId(String(id));
-    setReservationLookupId(String(id));
+  const resetReservationFields = () => {
+    const today = toDateInputValue(new Date());
+    setCheckIn(today);
+    setCheckOut(addDays(today, 1));
+    setRooms([createRoomRow(1)]);
+    setConMascota(false);
+    setGuest({
+      nombres: "",
+      apellidos: "",
+      cedula: "",
+      telefono: "",
+      nacionalidad: "",
+      edad: "",
+      estado_civil: "",
+      ocupacion: "",
+      procedencia: "",
+      direccion: "",
+      vehiculo_numero: "",
+    });
+    setClientLookupCedula("");
+    setPayment({ metodo_pago: "", monto: "", referencia: "" });
+    setRegisterPayment(false);
+  };
+
+  const clearReservationSelection = () => {
+    setReservationSearchTerm("");
+    setReservationId("");
+    setReservationLookupId("");
+    resetReservationFields();
+    setStep(1);
     setSubmitNotice("");
   };
 
-  const handleReservationIdChange = (event) => {
+  const handleReservationSearchChange = (event) => {
     const value = event.target.value;
-    setReservationId(value);
+    if (reservationId) {
+      resetReservationFields();
+      setStep(1);
+    }
+    setReservationSearchTerm(value);
+    setReservationId("");
     setReservationLookupId("");
-    if (reservationData) {
-      setCheckIn(toDateInputValue(new Date()));
-      setCheckOut(addDays(toDateInputValue(new Date()), 1));
-      setRooms([createRoomRow(1)]);
-      setConMascota(false);
-      setGuest((currentGuest) => ({
-        ...currentGuest,
-        nombres: "",
-        apellidos: "",
-        cedula: "",
-        telefono: "",
-      }));
+    setSubmitNotice("");
+  };
+
+  const handleSelectReservation = (reservation) => {
+    const id = String(reservation.id);
+    const clientName = `${reservation.cliente?.nombres || ""} ${reservation.cliente?.apellidos || ""}`.trim();
+    setReservationSearchTerm(`Reserva #${id}${clientName ? ` · ${clientName}` : ""}`);
+    setReservationId(id);
+    if (id === reservationLookupId) {
+      refetchReservation();
+    } else {
+      setReservationLookupId(id);
     }
     setSubmitNotice("");
   };
@@ -320,6 +406,14 @@ export default function RentalModal({ show, onClose, onSaved }) {
   const handleNext = () => {
     if (step === 1 && !canEditGuestDetails) {
       setSubmitNotice("Busca la cédula del huésped antes de continuar.");
+      return;
+    }
+    if (step === 2 && reservationSearchTerm.trim() && !reservationId) {
+      setSubmitNotice("Selecciona una reserva de la lista o limpia la búsqueda para continuar sin reserva.");
+      return;
+    }
+    if (step === 2 && reservationId && !reservationData) {
+      setSubmitNotice("Espera a que se carguen los datos de la reserva o quita la selección.");
       return;
     }
     const invalidField = stepContentRef.current?.querySelector(":invalid");
@@ -369,13 +463,15 @@ export default function RentalModal({ show, onClose, onSaved }) {
       direccion: guestData.direccion,
       vehiculo_numero: guestData.vehiculo_numero,
       con_mascota: hasPet,
-      pago: {
+    };
+    if (registerPayment) {
+      payload.pago = {
         metodo_pago: payment.metodo_pago,
         monto: Number(payment.monto),
         referencia: payment.referencia,
         moneda: "VES",
-      },
-    };
+      };
+    }
     if (reservationData) payload.reserva_id = Number(reservationId);
 
     try {
@@ -665,38 +761,99 @@ export default function RentalModal({ show, onClose, onSaved }) {
               <section className="rental-form-section" aria-labelledby="stay-section-title">
                 <h3 id="stay-section-title">Habitación a alquilar</h3>
                 <div className="row g-3 mb-3">
-                  <div className="col-md-6">
+                  <div className="col-12">
                     <label className="form-label" htmlFor="rental-reservation">
                       Reserva asociada (opcional)
                     </label>
-                    <input
-                      id="rental-reservation"
-                      type="number"
-                      min="1"
-                      className="form-control"
-                      placeholder="N.º de reserva"
-                      value={reservationId}
-                      onChange={handleReservationIdChange}
-                    />
+                    <div className="input-group">
+                      <input
+                        id="rental-reservation"
+                        type="search"
+                        className="form-control"
+                        placeholder="Buscar por número, cédula o nombre del cliente"
+                        value={reservationSearchTerm}
+                        onChange={handleReservationSearchChange}
+                        autoComplete="off"
+                      />
+                      {reservationId && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary"
+                          disabled={submitting}
+                          onClick={clearReservationSelection}
+                        >
+                          Quitar reserva
+                        </button>
+                      )}
+                    </div>
                     <div className="form-text">
-                      Déjalo vacío para un alquiler presencial sin reserva.
+                      Selecciona una reserva elegible o deja la búsqueda vacía para un check-in sin reserva.
                     </div>
                   </div>
-                  <div className="col-md-3 d-flex align-items-end">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary w-100"
-                      onClick={handleLookupReservation}
-                      disabled={reservationLoading}
-                    >
-                      {reservationLoading ? "Consultando..." : "Consultar reserva"}
-                    </button>
-                  </div>
-                  {reservationError && reservationLookupId === reservationId && (
+                  {normalizedReservationSearch && !reservationId && (
                     <div className="col-12">
-                      <p className="alert alert-danger mb-0" role="alert">
-                        {getErrorMessage(reservationError)}
-                      </p>
+                      {availableReservationsLoading ? (
+                        <p className="text-muted mb-0">Buscando reservas...</p>
+                      ) : availableReservationsError ? (
+                        <p className="alert alert-danger mb-0" role="alert">
+                          {getErrorMessage(availableReservationsError)}
+                        </p>
+                      ) : matchingReservations.length ? (
+                        <div className="list-group" role="listbox" aria-label="Reservas disponibles para check-in">
+                          {matchingReservations.map((reservation) => {
+                            const client = reservation.cliente;
+                            const clientName = `${client?.nombres || ""} ${client?.apellidos || ""}`.trim() || "Cliente sin nombre";
+                            const room = reservation.habitacion?.numero
+                              ? `Habitación ${reservation.habitacion.numero}`
+                              : `Habitación #${reservation.habitacion_id}`;
+                            return (
+                              <button
+                                type="button"
+                                className="list-group-item list-group-item-action"
+                                key={reservation.id}
+                                onClick={() => handleSelectReservation(reservation)}
+                                role="option"
+                                aria-selected="false"
+                              >
+                                <span className="d-flex justify-content-between gap-2">
+                                  <strong>Reserva #{reservation.id} · {clientName}</strong>
+                                  <span className={`badge ${reservation.estado === "confirmada" ? "bg-success" : "bg-warning text-dark"}`}>
+                                    {reservation.estado === "confirmada" ? "Confirmada" : "Pendiente"}
+                                  </span>
+                                </span>
+                                <small className="d-block text-muted">
+                                  Cédula: {client?.cedula || "—"} · {room}
+                                </small>
+                                <small className="d-block text-muted">
+                                  {formatReservationDate(reservation.fecha_entrada)} – {formatReservationDate(reservation.fecha_salida)}
+                                </small>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-muted mb-0">
+                          No se encontraron reservas elegibles con ese término.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {reservationId && (
+                    <div className="col-12">
+                      {reservationLoading ? (
+                        <p className="text-muted mb-0">Cargando reserva #{reservationId}...</p>
+                      ) : reservationError && reservationLookupId === reservationId ? (
+                        <div className="alert alert-danger d-flex justify-content-between align-items-center gap-2 mb-0" role="alert">
+                          <span>{getErrorMessage(reservationError)}</span>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={refetchReservation}
+                          >
+                            Reintentar
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   )}
                   {reservationData?.alquiler_existente && (
@@ -711,6 +868,32 @@ export default function RentalModal({ show, onClose, onSaved }) {
                       <p className="alert alert-info mb-0" role="status">
                         Reserva consultada. Se cargaron los datos del huésped y la estadía.
                       </p>
+                      <div className="border rounded p-3 mt-2">
+                        <strong>Pagos confirmados</strong>
+                        {confirmedPayments.length ? (
+                          <>
+                            <ul className="mb-1 mt-2">
+                              {confirmedPayments.map((paymentRecord) => (
+                                <li key={paymentRecord.id}>
+                                  {formatCurrency(paymentRecord.monto)} {paymentRecord.moneda}
+                                  {paymentRecord.referencia
+                                    ? ` · Ref. ${paymentRecord.referencia}`
+                                    : ""}
+                                </li>
+                              ))}
+                            </ul>
+                            <div className="small text-muted">
+                              Totales: {Object.entries(confirmedPaymentsByCurrency)
+                                .map(([currency, amount]) => `${formatCurrency(amount)} ${currency}`)
+                                .join(" · ")}
+                            </div>
+                          </>
+                        ) : (
+                          <p className="small text-muted mb-0 mt-1">
+                            Esta reserva no tiene pagos confirmados.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -911,6 +1094,20 @@ export default function RentalModal({ show, onClose, onSaved }) {
                     <span>Total del alquiler</span>
                     <strong>Bs. {formatCurrency(total)}</strong>
                   </div>
+                  <div className="form-check mt-3">
+                    <input
+                      id="rental-register-payment"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={registerPayment}
+                      onChange={(event) => setRegisterPayment(event.target.checked)}
+                    />
+                    <label className="form-check-label" htmlFor="rental-register-payment">
+                      Registrar un pago de liquidación ahora
+                    </label>
+                  </div>
+                  {registerPayment ? (
+                  <>
                   <div className="row g-3 mt-1">
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="rental-payment-method">
@@ -922,7 +1119,7 @@ export default function RentalModal({ show, onClose, onSaved }) {
                         className="form-select"
                         value={payment.metodo_pago}
                         onChange={handlePaymentChange}
-                        required
+                        required={registerPayment}
                       >
                         <option value="">Seleccionar método</option>
                         <option value="efectivo">Efectivo</option>
@@ -945,7 +1142,7 @@ export default function RentalModal({ show, onClose, onSaved }) {
                         step="0.01"
                         value={payment.monto}
                         onChange={handlePaymentChange}
-                        required
+                        required={registerPayment}
                       />
                     </div>
                     {payment.metodo_pago === "transferencia" && (
@@ -968,6 +1165,12 @@ export default function RentalModal({ show, onClose, onSaved }) {
                     <span>Saldo pendiente</span>
                     <strong>Bs. {formatCurrency(pendingBalance)}</strong>
                   </div>
+                  </>
+                  ) : (
+                    <p className="form-text mb-0 mt-2">
+                      Puedes continuar sin registrar un pago ahora.
+                    </p>
+                  )}
                 </section>
               )}
               </div>

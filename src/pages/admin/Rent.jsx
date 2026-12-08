@@ -11,6 +11,7 @@ import {
   faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
+import { useLocation, useNavigate } from "react-router-dom";
 import CheckInAction from "../../components/admin/CheckInAction.jsx";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
@@ -82,6 +83,9 @@ function formatDateTime(value) {
 }
 
 export default function Rent() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialReservationId = new URLSearchParams(location.search).get("reservaId");
   const {
     data: alquileres,
     loading,
@@ -106,6 +110,17 @@ export default function Rent() {
     if (!rental || rental.estado !== "en_curso") return;
     setCheckOutRentalId(rental.id);
     setReturnedKeys([]);
+  };
+
+  const handleCheckInModalClose = () => {
+    if (!initialReservationId) return;
+    const searchParams = new URLSearchParams(location.search);
+    searchParams.delete("reservaId");
+    const query = searchParams.toString();
+    navigate(
+      { pathname: location.pathname, search: query ? `?${query}` : "" },
+      { replace: true },
+    );
   };
 
   const toggleKeyReturnedAtCheckOut = (keyId) => {
@@ -255,7 +270,11 @@ export default function Rent() {
               <FontAwesomeIcon icon={faHouse} className="text-primary me-2" />
               Alquileres
             </h3>
-            <CheckInAction onSaved={refetchAlquileres} />
+            <CheckInAction
+              onSaved={refetchAlquileres}
+              initialReservationId={initialReservationId}
+              onClose={handleCheckInModalClose}
+            />
           </div>
 
           <ReusableDataTable

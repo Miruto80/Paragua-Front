@@ -6,10 +6,12 @@ import {
   faBan,
   faCheck,
   faClipboardList,
+  faDoorOpen,
   faEye,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
@@ -48,6 +50,7 @@ const actionIcons = {
   confirm: icon(faCheck, { attributes: { "aria-hidden": "true" } }).html.join(""),
   reject: icon(faXmark, { attributes: { "aria-hidden": "true" } }).html.join(""),
   cancel: icon(faBan, { attributes: { "aria-hidden": "true" } }).html.join(""),
+  checkIn: icon(faDoorOpen, { attributes: { "aria-hidden": "true" } }).html.join(""),
 };
 
 function escapeHtml(value) {
@@ -94,6 +97,7 @@ function formatPaymentObservations(value) {
 }
 
 export default function Reservations() {
+  const navigate = useNavigate();
   const {
     data: reservas,
     loading,
@@ -125,6 +129,9 @@ export default function Reservations() {
   );
 
   const handleView = (id) => setSelectedReservationId(id);
+  const handlePassToRental = (id) => {
+    navigate(`/admin/alquiler?reservaId=${encodeURIComponent(id)}`);
+  };
 
   const handleConfirmPayment = (paymentId) => {
     if (mutationLoading) return;
@@ -299,16 +306,17 @@ export default function Reservations() {
         if (type !== "display") return "";
         const pendingPayments = (reservation.pagos || [])
           .filter(({ estado }) => estado === "pendiente");
-        const canCancel = ["pendiente", "confirmada"].includes(reservation.estado) &&
+        const isEligibleForAction = ["pendiente", "confirmada"].includes(reservation.estado) &&
           !reservation.alquiler;
         return `
           <div class="d-flex flex-wrap gap-1">
             <button type="button" class="btn btn-sm btn-outline-primary px-2 btn-ver-producto" data-id="${escapeHtml(reservation.id)}" title="Ver detalles" aria-label="Ver detalles de la reserva ${escapeHtml(reservation.id)}">${actionIcons.view}</button>
+            ${isEligibleForAction ? `<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-pasar-alquiler" data-id="${escapeHtml(reservation.id)}" title="Pasar a alquiler" aria-label="Pasar reserva ${escapeHtml(reservation.id)} a alquiler">${actionIcons.checkIn}</button>` : ""}
             ${pendingPayments.map((payment) => `
               <button type="button" class="btn btn-sm btn-outline-success px-2 btn-confirmar" data-id="${escapeHtml(payment.id)}" title="Confirmar pago" aria-label="Confirmar pago ${escapeHtml(payment.id)}">${actionIcons.confirm}</button>
               <button type="button" class="btn btn-sm btn-outline-danger px-2 btn-rechazar" data-id="${escapeHtml(payment.id)}" title="Denegar pago" aria-label="Denegar pago ${escapeHtml(payment.id)}">${actionIcons.reject}</button>
             `).join("")}
-            ${canCancel ? `<button type="button" class="btn btn-sm btn-outline-secondary px-2 btn-cancelar-reserva" data-id="${escapeHtml(reservation.id)}" title="Cancelar reserva" aria-label="Cancelar reserva ${escapeHtml(reservation.id)}">${actionIcons.cancel}</button>` : ""}
+            ${isEligibleForAction ? `<button type="button" class="btn btn-sm btn-outline-secondary px-2 btn-cancelar-reserva" data-id="${escapeHtml(reservation.id)}" title="Cancelar reserva" aria-label="Cancelar reserva ${escapeHtml(reservation.id)}">${actionIcons.cancel}</button>` : ""}
           </div>
         `;
       },
@@ -338,6 +346,7 @@ export default function Reservations() {
             onConfirm={handleConfirmPayment}
             onReject={handleRejectPayment}
             onCancel={handleCancelReservation}
+            onRentCheckIn={handlePassToRental}
             options={{
               columnDefs: [
                 { targets: 0, className: "text-center" },
