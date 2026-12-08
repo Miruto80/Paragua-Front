@@ -42,7 +42,10 @@ export default function ReusableDataTable({
   onProduction,
   onImagePreview,
   onToggleEstatus,
-  onCancel
+  onCancel,
+  onCheckOut,
+  onKeyReturn,
+  onKeyLost
 }) {
   DataTable.use(DT);
   const containerRef = useRef(null);
@@ -63,6 +66,9 @@ export default function ReusableDataTable({
       const imagePreviewBtn = e.target.closest(".btn-image-preview");
       const toggleEstatusBtn = e.target.closest(".btn-toggle-estatus");
       const cancelBtn = e.target.closest(".btn-cancelar-reserva");
+      const checkOutBtn = e.target.closest(".btn-checkout-alquiler");
+      const keyReturnBtn = e.target.closest(".btn-devolver-llave");
+      const keyLostBtn = e.target.closest(".btn-extraviar-llave");
 
       if (editBtn && onEdit) onEdit(editBtn.dataset.id);
       if (delBtn && onDelete) onDelete(delBtn.dataset.id);
@@ -77,11 +83,18 @@ export default function ReusableDataTable({
         onToggleEstatus(toggleEstatusBtn.dataset.id, toggleEstatusBtn.dataset.estatus);
       }
       if (cancelBtn && onCancel) onCancel(cancelBtn.dataset.id);
+      if (checkOutBtn && onCheckOut) onCheckOut(checkOutBtn.dataset.id);
+      if (keyReturnBtn && onKeyReturn) {
+        onKeyReturn(keyReturnBtn.dataset.alquilerId, keyReturnBtn.dataset.habitacionAlquilerId);
+      }
+      if (keyLostBtn && onKeyLost) {
+        onKeyLost(keyLostBtn.dataset.alquilerId, keyLostBtn.dataset.habitacionAlquilerId);
+      }
     };
 
     container.addEventListener("click", handleClick);
     return () => container.removeEventListener("click", handleClick);
-  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel]);
+  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel, onCheckOut, onKeyReturn, onKeyLost]);
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error?.message || error} />;
