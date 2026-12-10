@@ -1,159 +1,541 @@
+/* =========================================
+   ABOUT - LA NUEVA PARAGUA
+========================================= */
+
 .about-section {
-  background-color: #faf8f5;
-  padding: 5rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  padding: 6.5rem 1.5rem 3rem;
+  background: #f8f5ed;
 }
 
 .about-container {
+  position: relative;
+  z-index: 2;
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 3.5rem;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 5rem;
   align-items: center;
 }
 
-/* Columna Izquierda: Imagen y badge flotante */
-.about-image-wrapper {
+/* =========================================
+   IMAGEN
+========================================= */
+
+.about-visual {
   position: relative;
+  min-height: 560px;
+  padding: 0 25px 35px 0;
+}
+
+.about-image-stack {
+  position: relative;
+  width: 100%;
+  height: 560px;
 }
 
 .about-image {
-  width: 100%;
-  height: 440px;
-  object-fit: cover;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  position: absolute;
+  width: 66%;
+  height: 245px;
   display: block;
+  object-fit: cover;
+  border: 9px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 18px 38px rgba(49, 81, 77, 0.16);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.about-badge {
+.about-image-back {
+  top: 0;
+  left: -8px;
+  z-index: 1;
+  object-position: 68% center;
+  transform: rotate(-8deg);
+}
+
+.about-image-middle {
+  top: 175px;
+  right: -12px;
+  z-index: 2;
+  object-position: 20% center;
+  transform: rotate(7deg);
+}
+
+.about-image-front {
+  bottom: 12px;
+  left: 6%;
+  z-index: 3;
+  object-position: center 62%;
+  transform: rotate(-4deg);
+}
+
+.about-image-stack:hover .about-image-back {
+  transform: translate(-10px, -10px) rotate(-9deg);
+}
+
+.about-image-stack:hover .about-image-middle {
+  transform: translate(10px, -6px) rotate(8deg);
+}
+
+.about-image-stack:hover .about-image-front {
+  transform: translateY(8px) rotate(-2deg);
+}
+
+/* Tarjeta flotante */
+
+.about-floating-card {
   position: absolute;
-  bottom: -18px;
-  right: 20px;
-  background-color: #8c4a32;
-  color: #ffffff;
-  padding: 1rem 1.4rem;
-  border-radius: 12px;
+  z-index: 6;
+  right: 4px;
+  bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  box-shadow: 0 8px 20px rgba(140, 74, 50, 0.25);
+  gap: 13px;
+  padding: 17px 22px;
+  background: #8c4a32;
+  color: #ffffff;
+  border-radius: 13px;
+  box-shadow: 0 12px 28px rgba(140, 74, 50, 0.28);
 }
 
-.about-badge-number {
-  font-size: 2rem;
+.about-floating-number {
+  font-size: 2.1rem;
   font-weight: 800;
   line-height: 1;
 }
 
-.about-badge-text {
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 1.2;
-  max-width: 95px;
+.about-floating-card strong,
+.about-floating-card span {
+  display: block;
 }
 
-/* Columna Derecha: Textos */
+.about-floating-card strong {
+  font-size: 0.9rem;
+}
+
+.about-floating-card div span {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  opacity: 0.88;
+}
+
+/* Círculo decorativo */
+
+.about-decoration-circle {
+  position: absolute;
+  z-index: -1;
+  top: -35px;
+  right: -20px;
+  width: 115px;
+  height: 115px;
+  border: 2px dashed #d5a66a;
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+/* =========================================
+   CONTENIDO
+========================================= */
+
+.about-content {
+  padding: 1rem 0;
+}
+
 .about-eyebrow {
-  display: inline-block;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #289fb7;
-  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.4rem;
+  color: #218fa0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.about-eyebrow-line {
+  width: 35px;
+  height: 2px;
+  background: #d59a59;
 }
 
 .about-content h2 {
-  font-size: 2rem;
+  max-width: 570px;
+  margin: 0 0 1.5rem;
+  color: #263b39;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
   font-weight: 700;
-  color: #1f2421;
-  line-height: 1.25;
-  margin: 0 0 1.25rem 0;
+  line-height: 1.13;
+  letter-spacing: -1.5px;
+}
+
+.about-content h2 span {
+  display: block;
+  color: #218fa0;
+  font-style: italic;
+}
+
+.about-intro {
+  max-width: 540px;
+  margin-bottom: 1.1rem;
+  color: #b47a43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.5;
 }
 
 .about-text {
-  font-size: 1.1rem;
-  color: #4b5563;
-  line-height: 1.7;
-  margin: 0 0 1rem 0;
+  max-width: 560px;
+  margin: 0 0 1rem;
+  color: #64716e;
+  font-size: 0.99rem;
+  line-height: 1.85;
 }
 
-/* Bloque de datos operativos (Check-in, Check-out, Atención) */
-.about-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 1.75rem 0 2rem 0;
-  padding: 1.25rem;
-  background-color: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #efe8e1;
+.about-text strong {
+  color: #344c48;
+  font-weight: 700;
 }
 
-.about-stat-item strong {
+/* =========================================
+   INFORMACIÓN OPERATIVA
+========================================= */
+
+.about-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 2rem;
+  padding: 1.3rem 1.1rem;
+  background: #ffffff;
+  border: 1px solid #eee9df;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(51, 74, 67, 0.04);
+}
+
+.about-info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.about-info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 37px;
+  height: 37px;
+  color: #218fa0;
+  background: #eaf6f5;
+  border-radius: 50%;
+  font-size: 1.3rem;
+}
+
+.about-info-item div span,
+.about-info-item div strong {
   display: block;
-  font-size: 1.35rem;
+}
+
+.about-info-item div span {
+  margin-bottom: 5px;
+  color: #99a19d;
+  font-size: 0.65rem;
   font-weight: 800;
-  color: #8c4a32;
-  margin-bottom: 0.2rem;
+  letter-spacing: 0.08em;
 }
 
-.about-stat-item span {
-  font-size: 0.82rem;
-  color: #6b7280;
-  line-height: 1.3;
-  display: block;
+.about-info-item div strong {
+  color: #344c48;
+  font-size: 0.92rem;
+  white-space: nowrap;
 }
 
-/* Botón CTA */
+.about-info-divider {
+  width: 1px;
+  height: 38px;
+  flex-shrink: 0;
+  background: #e9e6df;
+}
+
+/* =========================================
+   BOTÓN
+========================================= */
+
+.about-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 2rem;
+}
+
 .about-btn {
-  display: inline-block;
-  background-color: #289fb7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 15px 24px;
   color: #ffffff;
-  font-weight: 600;
-  padding: 0.85rem 1.75rem;
-  border-radius: 999px;
+  background: #218fa0;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 8px 20px rgba(33, 143, 160, 0.18);
+  transition: all 0.25s ease;
+}
+
+.about-btn span {
+  font-size: 1.3rem;
+  transition: transform 0.25s ease;
 }
 
 .about-btn:hover {
-  background-color: #21859a;
-  transform: translateY(-2px);
+  color: #ffffff;
+  background: #196f7e;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(33, 143, 160, 0.25);
 }
 
-/* Responsive Tablet */
-@media (max-width: 900px) {
+.about-btn:hover span {
+  transform: translateX(5px);
+}
+
+.about-action-note {
+  color: #929b96;
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
+/* =========================================
+   DECORACIÓN INFERIOR
+========================================= */
+
+.about-bottom-decoration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+  margin: 5rem auto 0;
+  color: #a4a9a0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.about-bottom-decoration span:first-child,
+.about-bottom-decoration span:last-child {
+  color: #d6a25f;
+  font-size: 1.1rem;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1000px) {
   .about-container {
-    grid-template-columns: 1fr;
-    gap: 2.75rem;
+    gap: 3rem;
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+
+  .about-visual,
+  .about-image-stack {
+    min-height: 490px;
+    height: 490px;
   }
 
   .about-image {
-    height: 340px;
+    height: 220px;
   }
-}
 
-/* Responsive Móvil */
-@media (max-width: 576px) {
-  .about-section {
-    padding: 3.5rem 1.25rem;
+  .about-image-middle {
+    top: 150px;
   }
 
   .about-content h2 {
-    font-size: 1.65rem;
+    font-size: 2.6rem;
   }
 
-  .about-stats {
+  .about-info {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+/* =========================================
+   TABLET PEQUEÑA
+========================================= */
+
+@media (max-width: 800px) {
+  .about-container {
     grid-template-columns: 1fr;
-    gap: 1rem;
-    text-align: center;
+    gap: 3.5rem;
+    max-width: 650px;
   }
 
-  .about-badge {
-    right: 12px;
-    bottom: -14px;
-    padding: 0.8rem 1.1rem;
+  .about-visual {
+    width: 85%;
+    margin: 0 auto;
+  }
+
+  .about-visual,
+  .about-image-stack {
+    min-height: 520px;
+    height: 520px;
+  }
+
+  .about-image {
+    height: 235px;
+  }
+
+  .about-image-middle {
+    top: 155px;
+  }
+
+  .about-floating-card {
+    right: 0;
+    bottom: 18px;
+  }
+
+  .about-content h2 {
+    max-width: 600px;
+  }
+}
+
+/* =========================================
+   MÓVIL
+========================================= */
+
+@media (max-width: 576px) {
+  .about-section {
+    padding: 4.5rem 1.25rem 2.5rem;
+  }
+
+  .about-container {
+    gap: 3rem;
+  }
+
+  .about-visual {
+    width: 94%;
+    padding-right: 10px;
+    padding-bottom: 30px;
+  }
+
+  .about-visual,
+  .about-image-stack {
+    min-height: 420px;
+    height: 420px;
+  }
+
+  .about-image {
+    width: 72%;
+    height: 185px;
+    border-width: 7px;
+    border-radius: 14px;
+  }
+
+  .about-image-back {
+    top: 0;
+    left: -4px;
+  }
+
+  .about-image-middle {
+    top: 125px;
+    right: -4px;
+  }
+
+  .about-image-front {
+    bottom: 12px;
+    left: 4%;
+  }
+
+  .about-floating-card {
+    right: -4px;
+    bottom: 16px;
+    padding: 13px 16px;
+    gap: 9px;
+  }
+
+  .about-floating-number {
+    font-size: 1.7rem;
+  }
+
+  .about-floating-card strong {
+    font-size: 0.8rem;
+  }
+
+  .about-floating-card div span {
+    font-size: 0.68rem;
+  }
+
+  .about-decoration-circle {
+    width: 75px;
+    height: 75px;
+    right: -15px;
+  }
+
+  .about-content h2 {
+    font-size: 2.45rem;
+    letter-spacing: -1px;
+  }
+
+  .about-intro {
+    font-size: 1.1rem;
+  }
+
+  .about-text {
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+
+  .about-info {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 1.2rem;
+  }
+
+  .about-info-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .about-info-item div strong {
+    font-size: 0.95rem;
+  }
+
+  .about-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .about-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .about-bottom-decoration {
+    margin-top: 3.5rem;
+    gap: 10px;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .about-image,
+  .about-btn,
+  .about-btn span {
+    transition: none;
   }
 }
