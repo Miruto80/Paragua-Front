@@ -3,8 +3,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faLocationDot,
   faRoute,
+  faClock,
+  faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import hotelImage from "../../assets/img/01.jpg";
+import playonImage from "../../assets/img/Playon.jpeg";
 import "../../assets/css/AreasOfInterested.css";
 
 const places = [
@@ -12,17 +14,21 @@ const places = [
     title: "Playa El Playón",
     sector: "Sector El Playón, Ocumare de la Costa",
     time: "3 min a pie",
+    tag: "Sol y Arena",
+    image: playonImage,
     description:
-      "Mar abierto, alquiler de toldos y ambiente costero a pocas cuadras caminando.",
+      "Mar abierto, alquiler de toldos, música y el mejor ambiente playero a pocas cuadras caminando desde el hotel.",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Playa+El+Playon+Ocumare+de+la+Costa",
   },
   {
-    title: "Embarcadero (La Ciénaga y Cata)",
+    title: "Embarcadero hacia La Ciénaga y Cata",
     sector: "Muelle turístico de El Playón",
     time: "5 min en carro",
+    tag: "Bahías y Lanchas",
+    image: playonImage,
     description:
-      "Salida de lanchas hacia las bahías de La Ciénaga, Bahía de Cata y Cuyagua.",
+      "Punto de salida de lanchas hacia aguas cristalinas en La Ciénaga, Bahía de Cata y las playas vecinas.",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Bahia+de+Cata+Ocumare+de+la+Costa",
   },
@@ -30,8 +36,10 @@ const places = [
     title: "Malecón y Zona Comercial",
     sector: "Avenida principal de El Playón",
     time: "A pocas cuadras",
+    tag: "Gastronomía y Ambiente",
+    image: playonImage,
     description:
-      "Restaurantes de pescado fresco, panaderías, farmacias y tiendas del pueblo.",
+      "Restaurantes de pescado fresco, coctelería, panaderías, farmacias y vida nocturna del pueblo a tu alcance.",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Malecon+El+Playon+Ocumare+de+la+Costa",
   },
@@ -41,49 +49,70 @@ export default function AreasOfInterested() {
   return (
     <section className="nearby-section" aria-labelledby="nearby-heading">
       <div className="nearby-container">
-        <div className="nearby-header">
-          <span className="nearby-eyebrow">Zonas de Interés</span>
-          <h2 id="nearby-heading">Qué hacer y dónde ir en El Playón</h2>
+        <header className="nearby-header">
+          <div className="nearby-eyebrow">
+            <span className="nearby-eyebrow-line" aria-hidden="true" />
+            <span>ZONAS DE INTERÉS</span>
+            <span className="nearby-eyebrow-line" aria-hidden="true" />
+          </div>
+
+          <h2 id="nearby-heading">
+            Qué hacer y dónde ir en <span>El Playón</span>
+          </h2>
           <p>
-            Puntos clave cerca del hotel para moverte sin vueltas entre la
-            playa, las lanchas y la zona comercial.
+            Todo lo que buscas en Ocumare de la Costa queda cerca de{" "}
+            <strong>La Nueva Paragua</strong>: playa, lanchas hacia las
+            bahías y buen ambiente.
           </p>
-        </div>
+        </header>
 
         <div className="nearby-destinations">
-          {places.map(({ title, sector, time, description, mapsUrl }, index) => (
-            <article className="nearby-destination" key={title}>
-              <figure className="nearby-destination-image">
-                <img
-                  src={hotelImage}
-                  alt={`Instalaciones del Hotel La Paragua, punto de partida para visitar ${title}`}
-                  loading="lazy"
-                />
-                <figcaption>
-                  <span>Punto de interés 0{index + 1}</span>
-                  <strong>{time}</strong>
-                </figcaption>
-              </figure>
+          {places.map(
+            ({ title, sector, time, tag, image, description, mapsUrl }, index) => (
+              <article className="nearby-destination" key={title}>
+                <figure className="nearby-destination-image">
+                  <img
+                    src={image}
+                    alt={`${title}, punto de interés cercano a La Nueva Paragua`}
+                    loading="lazy"
+                  />
+                  <span className="nearby-tag-pill">{tag}</span>
+                  <figcaption className="nearby-time-pill">
+                    <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+                    <strong>{time}</strong>
+                  </figcaption>
+                </figure>
 
-              <div className="nearby-destination-content">
-                <span className="nearby-spot-sector">
-                  <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
-                  {sector}
-                </span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nearby-spot-btn"
-                >
-                  <FontAwesomeIcon icon={faRoute} aria-hidden="true" />
-                  Cómo llegar
-                </a>
-              </div>
-            </article>
-          ))}
+                <div className="nearby-destination-content">
+                  <div className="nearby-step-row">
+                    <span className="nearby-step-number">0{index + 1}</span>
+                    <span className="nearby-spot-sector">
+                      <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
+                      {sector}
+                    </span>
+                  </div>
+
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nearby-spot-btn"
+                  >
+                    <FontAwesomeIcon icon={faRoute} aria-hidden="true" />
+                    <span>Cómo llegar en Google Maps</span>
+                    <FontAwesomeIcon
+                      icon={faArrowUpRightFromSquare}
+                      className="nearby-btn-external"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              </article>
+            )
+          )}
         </div>
       </div>
     </section>

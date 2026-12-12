@@ -1,72 +1,124 @@
+/* =========================================
+   ZONAS DE INTERÉS - LA NUEVA PARAGUA
+========================================= */
+
 .nearby-section {
-  padding: 5.5rem 1.5rem;
-  background: #ffffff;
+  position: relative;
+  padding: 5.75rem 1.5rem;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(40, 159, 183, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(140, 74, 50, 0.06) 0%, transparent 45%),
+    #ffffff;
   border-top: 1px solid #efe8e1;
 }
 
 .nearby-container {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
+/* =========================================
+   ENCABEZADO
+========================================= */
+
 .nearby-header {
-  max-width: 700px;
-  margin: 0 auto 3.25rem;
+  max-width: 680px;
+  margin: 0 auto 3.5rem;
   text-align: center;
 }
 
 .nearby-eyebrow {
-  display: inline-block;
-  margin-bottom: 0.6rem;
-  color: #934135;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 0.9rem;
+  color: #289fb7;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.nearby-eyebrow-line {
+  width: 28px;
+  height: 2px;
+  background: #8c4a32;
 }
 
 .nearby-header h2 {
-  margin: 0 0 0.85rem;
-  color: #342d2a;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.12;
+  margin: 0 0 0.9rem;
+  color: #1f2421;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.1rem, 3.8vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+
+.nearby-header h2 span {
+  color: #289fb7;
+  font-style: italic;
 }
 
 .nearby-header p {
-  max-width: 600px;
+  max-width: 580px;
   margin: 0 auto;
-  color: #766b66;
+  color: #64716e;
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.68;
+}
+
+.nearby-header p strong {
+  color: #8c4a32;
+}
+
+/* =========================================
+   FILAS ALTERNADAS
+========================================= */
+
+.nearby-destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
 }
 
 .nearby-destination {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 4.5rem);
-  padding: 2.5rem 0;
-  border-bottom: 1px solid #e8dcd7;
+  padding: 1.5rem;
+  border-radius: 26px;
+  background: #faf8f5;
+  border: 1px solid #efe7df;
+  box-shadow: 0 12px 30px rgba(31, 36, 33, 0.04);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.nearby-destination:first-child {
-  padding-top: 0;
+.nearby-destination:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(140, 74, 50, 0.09);
 }
 
+/* Imagen redondeada con badges flotantes */
 .nearby-destination-image {
   position: relative;
-  height: clamp(320px, 36vw, 440px);
+  height: clamp(300px, 34vw, 400px);
   margin: 0;
   overflow: hidden;
-  background: #342d2a;
+  border-radius: 20px;
+  background: #1f2421;
+  box-shadow: 0 14px 30px rgba(31, 36, 33, 0.12);
 }
 
 .nearby-destination-image::after {
   position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(transparent, rgba(28, 22, 20, 0.78));
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgba(20, 26, 24, 0.5));
   content: "";
+  pointer-events: none;
 }
 
 .nearby-destination-image img {
@@ -75,89 +127,150 @@
   height: 100%;
   object-fit: cover;
   object-position: center 62%;
-  transition: transform 0.45s ease;
+  transition: transform 0.55s ease;
 }
 
 .nearby-destination:hover .nearby-destination-image img {
-  transform: scale(1.035);
+  transform: scale(1.045);
 }
 
-.nearby-destination-image figcaption {
+/* Píldora superior de categoría */
+.nearby-tag-pill {
   position: absolute;
-  z-index: 1;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  left: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(31, 36, 21, 0.72);
+  backdrop-filter: blur(6px);
   color: #ffffff;
-}
-
-.nearby-destination-image figcaption span {
-  margin-bottom: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.nearby-destination-image figcaption strong {
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
-  line-height: 1.2;
+/* Píldora inferior de distancia/tiempo */
+.nearby-time-pill {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  color: #1f2421;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 }
+
+.nearby-time-pill svg {
+  color: #289fb7;
+  font-size: 0.9rem;
+}
+
+.nearby-time-pill strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+/* =========================================
+   CONTENIDO DE TEXTO
+========================================= */
 
 .nearby-destination-content {
   max-width: 470px;
+  padding: 0.5rem 0.75rem;
+}
+
+.nearby-step-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.nearby-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f5e9e4;
+  color: #8c4a32;
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
 .nearby-spot-sector {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #934135;
+  color: #289fb7;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .nearby-destination-content h3 {
-  margin: 0.65rem 0 0.75rem;
-  color: #342d2a;
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.15;
+  margin: 0 0 0.85rem;
+  color: #1f2421;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.18;
 }
 
 .nearby-destination-content p {
-  margin: 0 0 1.25rem;
-  color: #766b66;
-  font-size: 1rem;
-  line-height: 1.7;
+  margin: 0 0 1.5rem;
+  color: #5c6664;
+  font-size: 0.98rem;
+  line-height: 1.75;
 }
 
+/* Botón Cómo llegar */
 .nearby-spot-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: #934135;
-  font-size: 0.95rem;
+  gap: 0.6rem;
+  padding: 0.78rem 1.35rem;
+  border: 1.5px solid #8c4a32;
+  border-radius: 999px;
+  background: transparent;
+  color: #8c4a32;
+  font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.nearby-btn-external {
+  font-size: 0.75rem;
+  opacity: 0.8;
 }
 
 .nearby-spot-btn:hover,
 .nearby-spot-btn:focus-visible {
-  color: #7a3329;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: #8c4a32;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(140, 74, 50, 0.22);
 }
 
 .nearby-spot-btn:focus-visible {
-  outline: 2px solid #934135;
-  outline-offset: 4px;
+  outline: 3px solid rgba(40, 159, 183, 0.35);
+  outline-offset: 3px;
 }
 
+/* Alternar orden en pares */
 .nearby-destination:nth-child(even) .nearby-destination-image {
   grid-column: 2;
   grid-row: 1;
@@ -169,27 +282,37 @@
   justify-self: end;
 }
 
-@media (max-width: 760px) {
+/* =========================================
+   RESPONSIVE MÓVIL
+========================================= */
+
+@media (max-width: 820px) {
   .nearby-section {
-    padding: 4rem 1.1rem;
+    padding: 4rem 1.15rem;
   }
 
   .nearby-header {
-    margin-bottom: 2rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .nearby-destinations {
+    gap: 2rem;
   }
 
   .nearby-destination,
   .nearby-destination:nth-child(even) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.35rem;
-    padding: 1.75rem 0;
+    padding: 1.15rem;
+    border-radius: 20px;
   }
 
   .nearby-destination-image,
   .nearby-destination:nth-child(even) .nearby-destination-image {
     grid-column: 1;
     grid-row: auto;
-    height: clamp(260px, 65vw, 360px);
+    height: clamp(230px, 60vw, 320px);
+    border-radius: 16px;
   }
 
   .nearby-destination-content,
@@ -198,10 +321,17 @@
     grid-row: auto;
     justify-self: stretch;
     max-width: none;
+    padding: 0.25rem;
+  }
+
+  .nearby-spot-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nearby-destination,
   .nearby-destination-image img,
   .nearby-spot-btn {
     transition: none;
