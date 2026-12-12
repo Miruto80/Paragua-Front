@@ -24,7 +24,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg paragua-navbar">
+    <nav className="navbar navbar-expand-lg sticky-top paragua-navbar">
       <div className="container">
         <button
           className="navbar-toggler paragua-navbar-toggler"
@@ -38,8 +38,13 @@ export default function Navbar() {
           <span className="navbar-toggler-icon" />
         </button>
 
-        <Link className="navbar-brand paragua-brand" to="/" aria-label="Hotel La Paragua, inicio" onClick={handleMenuClose}>
-          <img className="paragua-logo" src={logoParagua} alt="Hotel La Paragua" />
+        <Link
+          className="navbar-brand paragua-brand"
+          to="/"
+          aria-label="La Nueva Paragua, inicio"
+          onClick={handleMenuClose}
+        >
+          <img className="paragua-logo" src={logoParagua} alt="La Nueva Paragua" />
         </Link>
 
         <div className="collapse navbar-collapse paragua-navbar-collapse" id="paraguaNavbar">
