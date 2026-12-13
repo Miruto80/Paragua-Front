@@ -8,6 +8,7 @@ import {
   faClipboardList,
   faDoorOpen,
   faEye,
+  faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
@@ -16,6 +17,7 @@ import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 import { SERVER_URL } from "../../services/api.js";
+import ManualReservationModal from "../../components/admin/ManualReservationModal.jsx";
 
 const statusLabels = {
   pendiente: "Pendiente",
@@ -110,6 +112,7 @@ export default function Reservations() {
   const [paymentToReject, setPaymentToReject] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionError, setRejectionError] = useState("");
+  const [showManualReservationModal, setShowManualReservationModal] = useState(false);
   const reservasList = Array.isArray(reservas) ? reservas : [];
   const selectedReservation = reservasList.find(
     (reservation) => String(reservation.id) === String(selectedReservationId),
@@ -335,6 +338,14 @@ export default function Reservations() {
               />
               Reservas
             </h3>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowManualReservationModal(true)}
+            >
+              <FontAwesomeIcon icon={faPlus} className="me-2" aria-hidden="true" />
+              Nueva reserva presencial
+            </button>
           </div>
 
           <ReusableDataTable
@@ -688,6 +699,11 @@ export default function Reservations() {
       )}
         </>,
         document.body,
+      )}
+      {showManualReservationModal && (
+        <ManualReservationModal
+          onClose={() => setShowManualReservationModal(false)}
+        />
       )}
     </div>
   );
