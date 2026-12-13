@@ -13,6 +13,12 @@ export default function DashboardCards({
     departureSummary,
     departuresLoading,
     departuresError,
+    occupancySummary,
+    occupancyLoading,
+    occupancyError,
+    pendingReservationsSummary,
+    pendingReservationsLoading,
+    pendingReservationsError,
 }) {
     const departureCardValue = departuresError
         ? "No disponible"
@@ -24,6 +30,33 @@ export default function DashboardCards({
         : departuresLoading
             ? "Consultando alquileres..."
             : `${departureSummary.pendientes} ${departureSummary.pendientes === 1 ? "pendiente" : "pendientes"} de checkout · ${departureSummary.completadas} ${departureSummary.completadas === 1 ? "completada" : "completadas"} · límite 12:00 PM`;
+    const occupancyCardValue = occupancyError
+        ? "No disponible"
+        : occupancyLoading
+            ? "Cargando..."
+            : `${occupancySummary.ocupadas} / ${occupancySummary.total} hab.`;
+    const occupancyCardDescription = occupancyError
+        ? "No se pudo consultar la ocupación actual"
+        : occupancyLoading
+            ? "Consultando habitaciones..."
+            : `${occupancySummary.disponibles} habitaciones disponibles hoy`;
+    const pendingReservationsCardValue = pendingReservationsError
+        ? "No disponible"
+        : pendingReservationsLoading
+            ? "Cargando..."
+            : `${pendingReservationsSummary.cantidad} ${
+                pendingReservationsSummary.cantidad === 1 ? "reserva" : "reservas"
+            }`;
+    const pendingReservationsCardDescription = pendingReservationsError
+        ? "No se pudieron calcular los saldos"
+        : pendingReservationsLoading
+            ? "Calculando saldos..."
+            : pendingReservationsSummary.saldoCentimos > 0
+                ? `€${(pendingReservationsSummary.saldoCentimos / 100).toLocaleString("es-VE", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })} por cobrar en recepción`
+                : "No hay saldos pendientes";
     const cards = [
         {
             title: "Entradas de Hoy",
@@ -41,15 +74,15 @@ export default function DashboardCards({
         },
         {
             title: "Ocupación Actual",
-            value: "12 / 15 Hab.",
-            description: "3 habitaciones disponibles para hoy",
+            value: occupancyCardValue,
+            description: occupancyCardDescription,
             icon: faBed,
             color: "#289FB7",
         },
         {
             title: "Saldos Pendientes",
-            value: "3 reservas",
-            description: "Por cobrar en recepción",
+            value: pendingReservationsCardValue,
+            description: pendingReservationsCardDescription,
             icon: faMoneyBillWave,
             color: "#D97706",
         },
