@@ -59,12 +59,23 @@ function escapeHtml(value) {
 
 export default function Rooms() {
   const { data: habitaciones, loading, error, refetch } = useGetFetch("/habitaciones");
+  const {
+    data: alquileres,
+    loading: occupancyLoading,
+    error: occupancyError,
+  } = useGetFetch("/alquileres");
   const { remove, DeleteModal } = useDeleteFetch("/habitaciones");
   const { patch, loading: statusLoading } = usePatchFetch("/habitaciones");
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [statusRoom, setStatusRoom] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState("");
+  const occupiedRoomIds = new Set(
+    (Array.isArray(alquileres) ? alquileres : [])
+      .filter((rental) => ["en_curso", "pendiente_checkout"].includes(rental.estado))
+      .flatMap((rental) => rental.habitaciones || [])
+      .map((room) => Number(room.habitacion_id)),
+  );
 
   const handleCreate = () => {
     setEditing(null);
@@ -173,8 +184,21 @@ export default function Rooms() {
     {
       title: "Estatus",
       data: "estatus",
-      render: (status) =>
-        `<span class="badge ${statusClasses[status] || "bg-secondary"}">${escapeHtml(statusLabels[status] || status)}</span>`,
+      render: (status, type, room) => {
+        const occupiedToday = occupiedRoomIds.has(Number(room.id));
+        const statusLabel = statusLabels[status] || status;
+        if (type !== "display") {
+          return occupiedToday ? `${statusLabel} · Ocupada hoy` : statusLabel;
+        }
+        return `
+          <div class="d-flex flex-wrap gap-1">
+            <span class="badge ${statusClasses[status] || "bg-secondary"}">${escapeHtml(statusLabel)}</span>
+            ${occupiedToday && status !== "ocupada"
+              ? '<span class="badge bg-danger">Ocupada hoy</span>'
+              : ""}
+          </div>
+        `;
+      },
     },
     {
       title: "Acciones",
@@ -208,10 +232,16 @@ export default function Rooms() {
             </button>
           </div>
 
+          {occupancyError && (
+            <div className="alert alert-warning" role="alert">
+              No se pudo consultar la ocupación actual; se muestran los estados administrativos.
+            </div>
+          )}
+
           <ReusableDataTable
             data={habitaciones}
             columns={columns}
-            loading={loading}
+            loading={loading || occupancyLoading}
             error={error}
             options={{
               columnDefs: [
