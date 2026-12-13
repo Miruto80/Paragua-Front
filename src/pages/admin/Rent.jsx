@@ -19,12 +19,14 @@ import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 
 const statusLabels = {
   en_curso: "En curso",
+  pendiente_checkout: "Salida pendiente",
   finalizada: "Finalizado",
   cancelada: "Cancelado",
 };
 
 const statusClasses = {
   en_curso: "bg-primary",
+  pendiente_checkout: "bg-warning text-dark",
   finalizada: "bg-secondary",
   cancelada: "bg-danger",
 };
@@ -107,7 +109,7 @@ export default function Rent() {
 
   const handleOpenCheckOut = (rentalId) => {
     const rental = rentalsList.find((item) => String(item.id) === String(rentalId));
-    if (!rental || rental.estado !== "en_curso") return;
+    if (!rental || !["en_curso", "pendiente_checkout"].includes(rental.estado)) return;
     setCheckOutRentalId(rental.id);
     setReturnedKeys([]);
   };
@@ -241,8 +243,8 @@ export default function Rent() {
       render: (_value, type, rental) => {
         if (type !== "display") return "";
         const viewButton = `<button type="button" class="btn btn-sm btn-outline-secondary px-2 btn-ver-producto" data-id="${escapeHtml(rental.id)}" title="Ver detalles" aria-label="Ver detalles del alquiler ${escapeHtml(rental.id)}">${actionIcons.details}</button>`;
-        if (rental.estado === "en_curso") {
-          return `<div class="d-flex gap-1">${viewButton}<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-checkout-alquiler" data-id="${escapeHtml(rental.id)}" title="Finalizar alquiler" aria-label="Finalizar alquiler ${escapeHtml(rental.id)}">${actionIcons.checkOut}</button></div>`;
+        if (["en_curso", "pendiente_checkout"].includes(rental.estado)) {
+          return `<div class="d-flex gap-1">${viewButton}<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-checkout-alquiler" data-id="${escapeHtml(rental.id)}" title="Registrar checkout" aria-label="Registrar checkout del alquiler ${escapeHtml(rental.id)}">${actionIcons.checkOut}</button></div>`;
         }
 
         if (rental.estado !== "finalizada") return `<div class="d-flex gap-1">${viewButton}</div>`;
@@ -424,6 +426,10 @@ export default function Rent() {
                               <div className="col-md-6">
                                 <span className="text-muted">Total habitación: </span>
                                 ${Number(room.monto_total).toFixed(2)}
+                              </div>
+                              <div className="col-md-6">
+                                <span className="text-muted">Salida real: </span>
+                                {formatDateTime(room.fecha_salida_real)}
                               </div>
                               <div className="col-md-6">
                                 <span className="text-muted">Devolución de llave: </span>
