@@ -1,4 +1,5 @@
-.dashboard-container {
+.dashboard-container,
+.admin-page-container {
   min-height: calc(100vh - 70px);
   background: #FAF8F5;
   padding-bottom: 3.5rem;
@@ -6,14 +7,16 @@
   overflow-x: hidden;
 }
 
-.dashboard-content {
+.dashboard-content,
+.admin-page-content {
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
   padding-top: 0;
 }
 
-.dashboard-view-header {
+.dashboard-view-header,
+.admin-page-header {
   width: 100vw;
   min-height: 168px;
   display: flex;
@@ -28,7 +31,8 @@
   border-radius: 0 0 1.25rem 1.25rem;
 }
 
-.dashboard-view-header h1 {
+.dashboard-view-header h1,
+.admin-page-header h1 {
   margin: 0.15rem 0 0.25rem;
   color: #FFFFFF;
   font-size: clamp(1.3rem, 1.8vw, 1.7rem);
@@ -36,13 +40,15 @@
   letter-spacing: -0.02em;
 }
 
-.dashboard-view-header time {
+.dashboard-view-header time,
+.admin-page-header time {
   color: rgba(255, 255, 255, 0.82);
   font-size: 0.88rem;
   text-transform: capitalize;
 }
 
-.dashboard-view-rate {
+.dashboard-view-rate,
+.admin-header-description {
   margin: 0.2rem 0 0;
   color: rgba(255, 255, 255, 0.88);
   font-size: 0.82rem;
@@ -58,12 +64,14 @@
   text-transform: uppercase;
 }
 
-.dashboard-view-actions {
+.dashboard-view-actions,
+.admin-view-actions {
   display: flex;
   gap: 0.65rem;
 }
 
-.dashboard-view-actions button:not(.check-in-action-button) {
+.dashboard-view-actions button:not(.check-in-action-button),
+.admin-view-actions button:not(.check-in-action-button) {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -78,13 +86,69 @@
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.dashboard-view-actions button:not(.check-in-action-button):hover {
+.dashboard-view-actions button:not(.check-in-action-button):hover,
+.admin-view-actions button:not(.check-in-action-button):hover {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.dashboard-view-actions .check-in-action-button {
+.dashboard-view-actions .check-in-action-button,
+.admin-view-actions .check-in-action-button {
   align-self: flex-start;
+}
+
+.admin-page-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 1.5rem;
+  padding-top: 1.75rem;
+  padding-bottom: 4.5rem;
+}
+
+.admin-header-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.admin-page-header .admin-view-actions {
+  order: 1;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.admin-view-actions > svg {
+  font-size: 3.75rem;
+  color: #f1d6c9;
+}
+
+.admin-page-header-with-action .admin-view-actions .admin-action-button,
+.admin-page-header-with-action .admin-view-actions .check-in-action-button {
+  color: #FFFFFF;
+  background-color: var(--bs-primary);
+  border: 1px solid var(--bs-primary);
+}
+
+.admin-page-header-with-action .admin-view-actions .admin-action-button:hover,
+.admin-page-header-with-action .admin-view-actions .check-in-action-button:hover {
+  color: #FFFFFF;
+  background-color: #0b5ed7;
+  border-color: #0a58ca;
+}
+
+.admin-table-section {
+  position: relative;
+  z-index: 2;
+  margin-top: -2.35rem;
+}
+
+@media (max-width: 991.98px) {
+  .admin-page-header-with-action .admin-page-icon {
+    display: none;
+  }
 }
 
 .dashboard-right-column {
@@ -152,13 +216,14 @@
   font-weight: 700;
 }
 
-
 @media (max-width: 768px) {
-  .dashboard-container {
+  .dashboard-container,
+  .admin-page-container {
     padding-bottom: 2rem;
   }
 
-  .dashboard-view-header {
+  .dashboard-view-header,
+  .admin-page-header {
     min-height: 220px;
     align-items: flex-start;
     flex-direction: column;
@@ -166,11 +231,13 @@
     padding: 1.35rem 1rem 3.2rem;
   }
 
-  .dashboard-view-actions {
+  .dashboard-view-actions,
+  .admin-view-actions {
     width: 100%;
   }
 
-  .dashboard-view-actions button:not(.check-in-action-button) {
+  .dashboard-view-actions button:not(.check-in-action-button),
+  .admin-view-actions button:not(.check-in-action-button) {
     flex: 1;
     justify-content: center;
     padding: 0 0.65rem;
@@ -178,6 +245,72 @@
 
   .dashboard-chart.card {
     height: 320px;
+  }
+
+  .admin-page-header {
+    min-height: 130px;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .admin-header-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1;
+    gap: 0.2rem;
+  }
+
+  .admin-header-copy h1 {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .admin-header-description {
+    min-width: 0;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+
+  .admin-page-header .admin-view-actions {
+    order: 1;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .admin-page-header .admin-view-actions button:not(.check-in-action-button) {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .admin-page-header-with-action .admin-header-copy {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  .admin-page-header-with-action .admin-view-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .admin-page-header-with-action .admin-page-icon {
+    display: none;
+  }
+
+  .admin-view-actions > svg {
+    font-size: 2.35rem;
+    color: #f1d6c9;
   }
 }
 
@@ -189,4 +322,173 @@
   .dashboard-view-actions button:not(.check-in-action-button) {
     width: 100%;
   }
+
+  .admin-page-header {
+    flex-wrap: wrap;
+  }
+
+  .admin-page-header-with-action {
+    flex-wrap: nowrap;
+  }
+
+  .admin-header-copy {
+    flex: 1 1 60%;
+  }
+
+  .admin-page-header .admin-view-actions {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .admin-page-header-with-action .admin-header-copy {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  .admin-page-header-with-action .admin-view-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .admin-page-header-with-action .admin-header-description {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-page-header-with-action .admin-view-actions .admin-action-button,
+  .admin-page-header-with-action .admin-view-actions .check-in-action-button {
+    max-width: 9rem;
+    padding: 0.35rem 0.5rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .admin-header-description {
+    font-size: 0.72rem;
+  }
+
+  .admin-view-actions > svg {
+    font-size: 2rem;
+  }
+}
+
+
+.rooms-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+@media (max-width: 1199.98px) {
+  .rooms-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .rooms-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.room-grid-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #efe8e1;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  box-shadow: 0 0.35rem 1.1rem rgb(104 74 59 / 7%);
+}
+
+.room-grid-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #f5f0eb;
+  overflow: hidden;
+}
+
+.room-grid-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.room-grid-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #756b64;
+  font-size: 0.9rem;
+}
+
+.room-grid-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.9rem 1rem;
+  gap: 0.65rem;
+}
+
+.room-grid-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.room-grid-card__id {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #756b64;
+}
+
+.room-grid-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #243f3a;
+}
+
+.room-grid-card__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.room-grid-card__meta dt {
+  color: #8a7f77;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.room-grid-card__meta dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  color: #2c2623;
+}
+
+.room-grid-card__meta--full {
+  grid-column: 1 / -1;
+}
+
+.room-grid-card__price {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #903c32;
+}
+
+.room-grid-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem 0.95rem;
+  border-top: 1px solid #f2ece6;
+  margin-top: auto;
 }

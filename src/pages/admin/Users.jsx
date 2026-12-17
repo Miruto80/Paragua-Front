@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUsers } from "@fortawesome/free-solid-svg-icons";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
+import "../../assets/css/Admin.css";
 
 const roleLabels = {
   admin: "Administrador",
@@ -74,40 +75,58 @@ export default function Users() {
   ];
 
   return (
-    <div className="container-fluid px-2 px-md-4 px-lg-4 py-2">
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-4">
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-5">
-            <h3 className="card-title m-0 fw-bold text-dark">
-              <FontAwesomeIcon icon={faUsers} className="text-primary me-2" />
-              Usuarios
-            </h3>
+    <div className="admin-page-container">
+      <div className="admin-page-content">
+        <section className="admin-page-header" aria-label="Encabezado de usuarios">
+          <div className="admin-header-copy">
+            <h1>Usuarios</h1>
+            <p className="admin-header-description">
+              Gestionar usuarios y sus datos de acceso.
+            </p>
           </div>
+          <div className="admin-view-actions">
+            <FontAwesomeIcon icon={faUsers} aria-hidden="true" />
+          </div>
+        </section>
 
-          <ReusableDataTable
-            data={usuarios}
-            columns={columns}
-            loading={loading}
-            error={error}
-            options={{
-              columnDefs: [
-                { targets: 0, className: "text-center" },
-                { targets: [1, 2, 3, 4, 5, 6], className: "text-start" },
-              ],
-              language: {
-                search: "Buscar:",
-                lengthMenu: "Mostrar _MENU_ registros",
-                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                zeroRecords: "No se encontraron usuarios",
-                emptyTable: "No hay usuarios registrados",
-                paginate: {
-                  previous: "Anterior",
-                  next: "Siguiente",
-                },
-              },
-            }}
-            className="table table-striped table-hover mb-0 custom-table"
-          />
+        <div className="container-fluid px-3 admin-table-section">
+          <div className="row g-3">
+            <div className="col-12">
+              <div className="card border-0 shadow-sm rounded-4">
+                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3">
+                  <h2 className="h5 mb-0">Listado de usuarios</h2>
+                </div>
+                <div className="card-body px-3 px-md-4">
+                  <div className="table-responsive">
+                    <ReusableDataTable
+                      data={usuarios}
+                      columns={columns}
+                      loading={loading}
+                      error={error}
+                      options={{
+                        columnDefs: [
+                          { targets: 0, className: "text-center" },
+                          { targets: [1, 2, 3, 4, 5, 6], className: "text-start" },
+                        ],
+                        language: {
+                          search: "Buscar:",
+                          lengthMenu: "Mostrar _MENU_ registros",
+                          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                          zeroRecords: "No se encontraron usuarios",
+                          emptyTable: "No hay usuarios registrados",
+                          paginate: {
+                            previous: "Anterior",
+                            next: "Siguiente",
+                          },
+                        },
+                      }}
+                      className="table table-striped table-hover mb-0 custom-table"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

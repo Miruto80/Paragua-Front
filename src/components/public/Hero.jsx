@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import heroImg from '../../assets/img/01.jpg';
+import heroImg from '../../assets/img/herohotel.jpeg';
 import '../../assets/css/Hero.css';
 
 export default function Hero() {
