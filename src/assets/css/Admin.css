@@ -399,6 +399,246 @@
   border-radius: 0.85rem;
   overflow: hidden;
   box-shadow: 0 0.35rem 1.1rem rgb(104 74 59 / 7%);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.room-grid-card:hover,
+.room-grid-card:focus-within {
+  transform: translateY(-4px);
+  border-color: #d7b8ad;
+  box-shadow: 0 0.75rem 1.5rem rgb(104 74 59 / 14%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-grid-card {
+    transition: none;
+  }
+
+  .room-grid-card:hover,
+  .room-grid-card:focus-within {
+    transform: none;
+  }
+}
+
+.room-status-summary-card {
+  display: grid;
+  min-height: 64px;
+  height: 100%;
+  grid-template-columns: 0.65rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid #efe8e1;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 0.25rem 0.75rem rgb(104 74 59 / 6%);
+}
+
+.room-status-summary-card__indicator {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.room-status-summary-card__indicator--activa {
+  background: #198754;
+}
+
+.room-status-summary-card__indicator--inactiva {
+  background: #6c757d;
+}
+
+.room-status-summary-card__indicator--limpieza {
+  background: #ffc107;
+}
+
+.room-status-summary-card__indicator--ocupada {
+  background: #dc3545;
+}
+
+.room-status-summary-card__indicator--reservada {
+  background: #0dcaf0;
+}
+
+.room-status-summary-card__label {
+  min-width: 0;
+  color: #756b64;
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.room-status-summary-card__total {
+  justify-self: end;
+  color: #243f3a;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.room-search-field {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  flex: 0 1 260px;
+}
+
+.room-search-field__input {
+  min-height: 2.25rem;
+  padding-right: 2.25rem;
+  padding-left: 2.25rem;
+  border-radius: 999px;
+}
+
+.room-search-field__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.room-search-field__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  z-index: 2;
+  color: #8a7f77;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.room-search-field__clear {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  z-index: 2;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #756b64;
+  transform: translateY(-50%);
+}
+
+.room-search-field__clear:hover,
+.room-search-field__clear:focus-visible {
+  background: #f1ede9;
+  color: #34302d;
+}
+
+@media (max-width: 575.98px) {
+  .room-search-field {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+
+.room-empty-state {
+  display: flex;
+  min-height: clamp(190px, 28vw, 260px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid #f5e8ef;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  text-align: center;
+}
+
+.room-empty-state__icon {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 0.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #FAF8F5;
+  color: #3d3d3d;
+  font-size: 1.5rem;
+}
+
+.room-empty-state h3 {
+  margin: 0;
+  color: #293342;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  font-weight: 700;
+}
+
+.room-empty-state p {
+  margin: 0;
+  color: #45414a;
+  font-size: clamp(0.875rem, 2vw, 1rem);
+}
+
+.room-grid-card--skeleton {
+  pointer-events: none;
+}
+
+.room-skeleton,
+.room-skeleton__media,
+.room-skeleton__button {
+  display: block;
+  border-radius: 0.4rem;
+  background: linear-gradient(90deg, #f1ede9 25%, #faf8f6 50%, #f1ede9 75%);
+  background-size: 200% 100%;
+  animation: room-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.room-skeleton__media {
+  width: 100%;
+}
+
+.room-skeleton--short {
+  width: 35%;
+  height: 0.75rem;
+}
+
+.room-skeleton--title {
+  width: 68%;
+  height: 1.2rem;
+}
+
+.room-skeleton__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.room-skeleton__details .room-skeleton {
+  height: 2rem;
+}
+
+.room-skeleton__details .room-skeleton--wide {
+  grid-column: 1 / -1;
+}
+
+.room-skeleton__button {
+  width: 2rem;
+  height: 2rem;
+}
+
+.room-skeleton--action {
+  flex: 1;
+}
+
+@keyframes room-skeleton-shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-skeleton,
+  .room-skeleton__media,
+  .room-skeleton__button {
+    animation: none;
+    background: #f1ede9;
+  }
 }
 
 .room-grid-card__media {

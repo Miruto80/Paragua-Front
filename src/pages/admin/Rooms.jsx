@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBed } from "@fortawesome/free-solid-svg-icons";
+import {
+  faBed,
+  faMagnifyingGlass,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
 import RoomCard from "../../components/common/RoomCard.jsx";
 import RoomModal from "../../components/admin/RoomModal.jsx";
@@ -25,6 +29,28 @@ const statusOptions = [
   { value: "ocupada", label: statusLabels.ocupada },
   { value: "reservada", label: statusLabels.reservada },
 ];
+
+function RoomCardSkeleton() {
+  return (
+    <article className="room-grid-card room-grid-card--skeleton" aria-hidden="true">
+      <div className="room-grid-card__media room-skeleton__media" />
+      <div className="room-grid-card__body">
+        <span className="room-skeleton room-skeleton--short" />
+        <span className="room-skeleton room-skeleton--title" />
+        <div className="room-skeleton__details">
+          <span className="room-skeleton" />
+          <span className="room-skeleton" />
+          <span className="room-skeleton room-skeleton--wide" />
+        </div>
+      </div>
+      <div className="room-grid-card__actions">
+        <span className="room-skeleton__button" />
+        <span className="room-skeleton__button room-skeleton--action" />
+        <span className="room-skeleton__button room-skeleton--action" />
+      </div>
+    </article>
+  );
+}
 
 export default function Rooms() {
   const { data: habitaciones, loading, error, refetch } = useGetFetch("/habitaciones");
@@ -52,6 +78,21 @@ export default function Rooms() {
       ),
     [alquileres],
   );
+
+  const roomStatusTotals = useMemo(() => {
+    const totals = {};
+    for (const room of Array.isArray(habitaciones) ? habitaciones : []) {
+      totals[room.estatus] = (totals[room.estatus] || 0) + 1;
+    }
+
+    return Object.entries(statusLabels).map(([status, label]) => ({
+      status,
+      label,
+      total: totals[status] || 0,
+    }));
+  }, [habitaciones]);
+
+  const totalRooms = Array.isArray(habitaciones) ? habitaciones.length : 0;
 
   const filteredRooms = useMemo(() => {
     const list = Array.isArray(habitaciones) ? habitaciones : [];
@@ -156,16 +197,42 @@ export default function Rooms() {
             <div className="col-12">
               <div className="card border-0 shadow-sm rounded-4">
                 <div className="card-header bg-white border-0 px-3 px-md-4 pt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <h2 className="h5 mb-0">Listado de habitaciones</h2>
-                  <input
-                    type="search"
-                    className="form-control form-control-sm"
-                    style={{ maxWidth: "260px" }}
-                    placeholder="Buscar habitación..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    aria-label="Buscar habitación"
-                  />
+                  <h2 className="h5 mb-0 d-flex align-items-center gap-2">
+                    Listado de habitaciones
+                    <span
+                      className="badge rounded-pill bg-primary"
+                      aria-label={`Total de registros: ${totalRooms}`}
+                    >
+                      {totalRooms}
+                    </span>
+                  </h2>
+                  <div className="room-search-field">
+                    <FontAwesomeIcon
+                      icon={faMagnifyingGlass}
+                      className="room-search-field__icon"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      className={`form-control form-control-sm room-search-field__input${search ? " room-search-field__input--has-clear" : ""}`}
+                      placeholder="Buscar habitación..."
+                      value={search}
+                      onChange={(event) =>
+                        setSearch(event.target.value.replace(/[^\p{L}\p{N} ]/gu, ""))
+                      }
+                      aria-label="Buscar habitación"
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        className="room-search-field__clear"
+                        onClick={() => setSearch("")}
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="card-body px-3 px-md-4">
@@ -175,7 +242,37 @@ export default function Rooms() {
                     </div>
                   )}
 
-                  {isLoading && <p className="text-muted mb-0">Cargando habitaciones...</p>}
+                  {!isLoading && !error && (
+                    <section
+                      className="room-status-summary-grid row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3 mb-4 justify-content-center"
+                      aria-label="Total de habitaciones por estado"
+                    >
+                      {roomStatusTotals.map(({ status, label, total }) => (
+                        <div className="col" key={status}>
+                          <article className="room-status-summary-card">
+                            <span
+                              className={`room-status-summary-card__indicator room-status-summary-card__indicator--${status}`}
+                              aria-hidden="true"
+                            />
+                            <span className="room-status-summary-card__label">
+                              {label}
+                            </span>
+                            <strong className="room-status-summary-card__total">
+                              {total}
+                            </strong>
+                          </article>
+                        </div>
+                      ))}
+                    </section>
+                  )}
+
+                  {isLoading && (
+                    <div className="rooms-cards-grid" role="status" aria-label="Cargando habitaciones">
+                      {["one", "two", "three", "four"].map((key) => (
+                        <RoomCardSkeleton key={key} />
+                      ))}
+                    </div>
+                  )}
 
                   {!isLoading && error && (
                     <div className="alert alert-danger mb-0" role="alert">
@@ -184,11 +281,19 @@ export default function Rooms() {
                   )}
 
                   {!isLoading && !error && filteredRooms.length === 0 && (
-                    <p className="text-muted mb-0">
-                      {search.trim()
-                        ? "No se encontraron habitaciones"
-                        : "No hay habitaciones registradas"}
-                    </p>
+                    search.trim() ? (
+                      <section className="room-empty-state" role="status">
+                        <span className="room-empty-state__icon" aria-hidden="true">
+                          <FontAwesomeIcon icon={faMagnifyingGlass} />
+                        </span>
+                        <h3>No se encontraron habitaciones</h3>
+                        <p>Sin resultados disponibles por el momento.</p>
+                      </section>
+                    ) : (
+                      <p className="text-muted mb-0">
+                        No hay habitaciones registradas
+                      </p>
+                    )
                   )}
 
                   {!isLoading && !error && filteredRooms.length > 0 && (
