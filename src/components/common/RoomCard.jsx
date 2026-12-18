@@ -39,10 +39,15 @@ export default function RoomCard({
   const statusLabel = statusLabels[room.estatus] || room.estatus;
   const badgeClass = statusClasses[room.estatus] || "bg-secondary";
   const floorLabel = floorLabels[Number(room.piso)] || "Sin definir";
+  const unitPrice = Number(room.precio_por_persona);
+  const capacity = Number(room.capacidad);
+  const estimatedNight =
+    Number.isFinite(unitPrice) && Number.isFinite(capacity)
+      ? (unitPrice * capacity).toFixed(2)
+      : null;
 
   return (
     <article className="room-grid-card">
-      {/* 1. Imagen grande arriba */}
       <div className="room-grid-card__media">
         {imageUrl ? (
           <img
@@ -54,41 +59,42 @@ export default function RoomCard({
         ) : (
           <div className="room-grid-card__placeholder">Sin foto</div>
         )}
+
+        <span className="room-grid-card__code">#{room.id}</span>
+
+        <div className="room-grid-card__badges">
+          <span className={`badge ${badgeClass}`}>{statusLabel}</span>
+          {occupiedToday && room.estatus !== "ocupada" && (
+            <span className="badge bg-danger">Ocupada hoy</span>
+          )}
+        </div>
       </div>
 
-      {/* 2. Información ordenada al medio */}
       <div className="room-grid-card__body">
-        <div className="room-grid-card__top">
-          <span className="room-grid-card__id">#{room.id}</span>
-          <div className="d-flex flex-wrap gap-1 justify-content-end">
-            <span className={`badge ${badgeClass}`}>{statusLabel}</span>
-            {occupiedToday && room.estatus !== "ocupada" && (
-              <span className="badge bg-danger">Ocupada hoy</span>
-            )}
-          </div>
+        <div className="room-grid-card__heading">
+          <h3 className="room-grid-card__title">Habitación {room.numero}</h3>
+          <span className="room-grid-card__floor-pill">{floorLabel}</span>
         </div>
 
-        <h3 className="room-grid-card__title">Habitación {room.numero}</h3>
-
         <dl className="room-grid-card__meta">
-          <div>
-            <dt>Piso</dt>
-            <dd>{floorLabel}</dd>
-          </div>
           <div>
             <dt>Capacidad</dt>
             <dd>{room.capacidad} personas</dd>
           </div>
-          <div className="room-grid-card__meta--full">
-            <dt>Precio por persona</dt>
+          <div className="room-grid-card__meta--price">
+            <dt>Tarifa / pers.</dt>
             <dd className="room-grid-card__price">
-              ${Number(room.precio_por_persona).toFixed(2)}
+              ${Number.isFinite(unitPrice) ? unitPrice.toFixed(2) : "0.00"}
             </dd>
+            {estimatedNight && (
+              <small className="room-grid-card__subprice">
+                Est. ${estimatedNight}/noche
+              </small>
+            )}
           </div>
         </dl>
       </div>
 
-      {/* 3. Botones siempre al final */}
       <div className="room-grid-card__actions">
         <button
           type="button"

@@ -712,3 +712,153 @@
   border-top: 1px solid #f2ece6;
   margin-top: auto;
 }
+
+.rooms-catalog-surface {
+  margin: 0 0.75rem;
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: #faf8f5;
+  border: 1px solid rgba(140, 74, 50, 0.12);
+  box-shadow: 0 12px 28px rgba(31, 36, 33, 0.05);
+}
+
+.rooms-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rooms-toolbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f2421;
+}
+
+.rooms-toolbar__count {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8c4a32;
+  background: rgba(140, 74, 50, 0.1);
+}
+
+.room-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.room-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 36, 33, 0.12);
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.room-filter-pill strong {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+
+.room-filter-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.room-filter-pill--activa .room-filter-pill__dot { background: #198754; }
+.room-filter-pill--inactiva .room-filter-pill__dot { background: #6c757d; }
+.room-filter-pill--limpieza .room-filter-pill__dot { background: #eab308; }
+.room-filter-pill--ocupada .room-filter-pill__dot { background: #dc3545; }
+.room-filter-pill--reservada .room-filter-pill__dot { background: #289fb7; }
+
+.room-filter-pill.is-active {
+  background: #8c4a32;
+  border-color: #8c4a32;
+  color: #ffffff;
+}
+
+.room-filter-pill.is-active .room-filter-pill__dot {
+  background: #faf8f5;
+}
+
+.room-grid-card__media {
+  position: relative;
+}
+
+.room-grid-card__code {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(31, 36, 33, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.room-grid-card__badges {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.room-grid-card__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.room-grid-card__floor-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #289fb7;
+  background: rgba(40, 159, 183, 0.12);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.room-grid-card__meta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.room-grid-card__meta--price {
+  text-align: right;
+}
+
+.room-grid-card__subprice {
+  display: block;
+  font-size: 0.74rem;
+  color: #6b7280;
+}

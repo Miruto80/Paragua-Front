@@ -37,10 +37,8 @@ function RoomCardSkeleton() {
     <article className="room-grid-card room-grid-card--skeleton" aria-hidden="true">
       <div className="room-grid-card__media room-skeleton__media" />
       <div className="room-grid-card__body">
-        <span className="room-skeleton room-skeleton--short" />
         <span className="room-skeleton room-skeleton--title" />
         <div className="room-skeleton__details">
-          <span className="room-skeleton" />
           <span className="room-skeleton" />
           <span className="room-skeleton room-skeleton--wide" />
         </div>
@@ -65,6 +63,7 @@ export default function Rooms() {
   const { patch, loading: statusLoading } = usePatchFetch("/habitaciones");
 
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [statusRoom, setStatusRoom] = useState(null);
@@ -99,13 +98,23 @@ export default function Rooms() {
   const filteredRooms = useMemo(() => {
     const list = Array.isArray(habitaciones) ? habitaciones : [];
     const q = search.trim().toLowerCase();
-    if (!q) return list;
 
-    return list.filter((room) =>
-      [room.id, room.numero, room.piso, room.capacidad, room.precio_por_persona, room.estatus]
-        .some((field) => String(field ?? "").toLowerCase().includes(q)),
-    );
-  }, [habitaciones, search]);
+    return list.filter((room) => {
+      if (statusFilter !== "all" && room.estatus !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+
+      return [
+        room.id,
+        room.numero,
+        room.piso,
+        room.capacidad,
+        room.precio_por_persona,
+        room.estatus,
+      ].some((field) => String(field ?? "").toLowerCase().includes(q));
+    });
+  }, [habitaciones, search, statusFilter]);
 
   const handleCreate = () => {
     setEditing(null);
@@ -164,6 +173,7 @@ export default function Rooms() {
   };
 
   const isLoading = loading || occupancyLoading;
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== "all";
 
   return (
     <div className="admin-page-container">
@@ -197,129 +207,146 @@ export default function Rooms() {
           </div>
         </section>
 
-        <div className="container-fluid px-3 admin-table-section">
-          <div className="row g-3">
-            <div className="col-12">
-              <div className="card border-0 shadow-sm rounded-4">
-                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <h2 className="h5 mb-0 d-flex align-items-center gap-2">
-                    Listado de habitaciones
-                    <span
-                      className="badge rounded-pill bg-primary"
-                      aria-label={`Total de registros: ${totalRooms}`}
-                    >
-                      {totalRooms}
-                    </span>
-                  </h2>
-                  <div className="room-search-field">
-                    <FontAwesomeIcon
-                      icon={faMagnifyingGlass}
-                      className="room-search-field__icon"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      className={`form-control form-control-sm room-search-field__input${search ? " room-search-field__input--has-clear" : ""}`}
-                      placeholder="Buscar habitación..."
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value.replace(/[^\p{L}\p{N} ]/gu, ""))
-                      }
-                      aria-label="Buscar habitación"
-                    />
-                    {search && (
-                      <button
-                        type="button"
-                        className="room-search-field__clear"
-                        onClick={() => setSearch("")}
-                        aria-label="Limpiar búsqueda"
-                      >
-                        <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+        <section className="rooms-catalog-surface" aria-label="Listado de habitaciones">
+          <div className="rooms-toolbar">
+            <div className="rooms-toolbar__heading">
+              <h2 className="rooms-toolbar__title">
+                Listado de habitaciones
+                <span
+                  className="rooms-toolbar__count"
+                  aria-label={`Mostrando ${filteredRooms.length} de ${totalRooms} habitaciones`}
+                >
+                  {filteredRooms.length}/{totalRooms}
+                </span>
+              </h2>
+            </div>
 
-                <div className="card-body px-3 px-md-4">
-                  {occupancyError && (
-                    <div className="alert alert-warning" role="alert">
-                      No se pudo consultar la ocupación actual; se muestran los estados administrativos.
-                    </div>
-                  )}
-
-                  {!isLoading && !error && (
-                    <section
-                      className="room-status-summary-grid row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3 mb-4 justify-content-center"
-                      aria-label="Total de habitaciones por estado"
-                    >
-                      {roomStatusTotals.map(({ status, label, total }) => (
-                        <div className="col" key={status}>
-                          <article className="room-status-summary-card">
-                            <span
-                              className={`room-status-summary-card__indicator room-status-summary-card__indicator--${status}`}
-                              aria-hidden="true"
-                            />
-                            <span className="room-status-summary-card__label">
-                              {label}
-                            </span>
-                            <strong className="room-status-summary-card__total">
-                              {total}
-                            </strong>
-                          </article>
-                        </div>
-                      ))}
-                    </section>
-                  )}
-
-                  {isLoading && (
-                    <div className="rooms-cards-grid" role="status" aria-label="Cargando habitaciones">
-                      {["one", "two", "three", "four"].map((key) => (
-                        <RoomCardSkeleton key={key} />
-                      ))}
-                    </div>
-                  )}
-
-                  {!isLoading && error && (
-                    <div className="alert alert-danger mb-0" role="alert">
-                      No se pudieron cargar las habitaciones.
-                    </div>
-                  )}
-
-                  {!isLoading && !error && filteredRooms.length === 0 && (
-                    search.trim() ? (
-                      <section className="room-empty-state" role="status">
-                        <span className="room-empty-state__icon" aria-hidden="true">
-                          <FontAwesomeIcon icon={faMagnifyingGlass} />
-                        </span>
-                        <h3>No se encontraron habitaciones</h3>
-                        <p>Sin resultados disponibles por el momento.</p>
-                      </section>
-                    ) : (
-                      <p className="text-muted mb-0">
-                        No hay habitaciones registradas
-                      </p>
-                    )
-                  )}
-
-                  {!isLoading && !error && filteredRooms.length > 0 && (
-                    <div className="rooms-cards-grid">
-                      {filteredRooms.map((room) => (
-                        <RoomCard
-                          key={room.id}
-                          room={room}
-                          occupiedToday={occupiedRoomIds.has(Number(room.id))}
-                          onEdit={handleEdit}
-                          onDelete={handleDelete}
-                          onToggleStatus={handleOpenStatusModal}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
+            <div className="room-search-field">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="room-search-field__icon"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                className={`form-control form-control-sm room-search-field__input${
+                  search ? " room-search-field__input--has-clear" : ""
+                }`}
+                placeholder="Buscar por número, piso o tarifa..."
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value.replace(/[^\p{L}\p{N} ]/gu, ""))
+                }
+                aria-label="Buscar habitación"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="room-search-field__clear"
+                  onClick={() => setSearch("")}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
-        </div>
+
+          {!isLoading && !error && (
+            <div
+              className="room-filter-pills"
+              role="group"
+              aria-label="Filtrar habitaciones por estado"
+            >
+              <button
+                type="button"
+                className={`room-filter-pill${
+                  statusFilter === "all" ? " is-active" : ""
+                }`}
+                onClick={() => setStatusFilter("all")}
+              >
+                <span>Todas</span>
+                <strong>{totalRooms}</strong>
+              </button>
+
+              {roomStatusTotals.map(({ status, label, total }) => (
+                <button
+                  type="button"
+                  key={status}
+                  className={`room-filter-pill room-filter-pill--${status}${
+                    statusFilter === status ? " is-active" : ""
+                  }`}
+                  onClick={() =>
+                    setStatusFilter((current) => (current === status ? "all" : status))
+                  }
+                >
+                  <span className="room-filter-pill__dot" aria-hidden="true" />
+                  <span>{label}</span>
+                  <strong>{total}</strong>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {occupancyError && (
+            <div className="alert alert-warning mb-3" role="alert">
+              No se pudo consultar la ocupación actual; se muestran los estados administrativos.
+            </div>
+          )}
+
+          {isLoading && (
+            <div className="rooms-cards-grid" role="status" aria-label="Cargando habitaciones">
+              {["one", "two", "three", "four"].map((key) => (
+                <RoomCardSkeleton key={key} />
+              ))}
+            </div>
+          )}
+
+          {!isLoading && error && (
+            <div className="alert alert-danger mb-0" role="alert">
+              No se pudieron cargar las habitaciones.
+            </div>
+          )}
+
+          {!isLoading && !error && filteredRooms.length === 0 && (
+            hasActiveFilters ? (
+              <section className="room-empty-state" role="status">
+                <span className="room-empty-state__icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={faMagnifyingGlass} />
+                </span>
+                <h3>No se encontraron habitaciones</h3>
+                <p>Prueba limpiando el filtro de estado o la búsqueda.</p>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary mt-2"
+                  onClick={() => {
+                    setSearch("");
+                    setStatusFilter("all");
+                  }}
+                >
+                  Restablecer filtros
+                </button>
+              </section>
+            ) : (
+              <p className="text-muted mb-0">No hay habitaciones registradas</p>
+            )
+          )}
+
+          {!isLoading && !error && filteredRooms.length > 0 && (
+            <div className="rooms-cards-grid">
+              {filteredRooms.map((room) => (
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  occupiedToday={occupiedRoomIds.has(Number(room.id))}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  onToggleStatus={handleOpenStatusModal}
+                />
+              ))}
+            </div>
+          )}
+        </section>
 
         {showModal && (
           <RoomModal
