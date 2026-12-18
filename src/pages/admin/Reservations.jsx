@@ -19,6 +19,7 @@ import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 import { SERVER_URL } from "../../services/api.js";
 import ManualReservationModal from "../../components/admin/ManualReservationModal.jsx";
 import "../../assets/css/Admin.css";
+import "../../assets/css/CheckInAction.css";
 
 const statusLabels = {
   pendiente: "Pendiente",
@@ -335,7 +336,14 @@ export default function Reservations() {
           aria-label="Encabezado de reservas"
         >
           <div className="admin-header-copy">
-            <h1>Reservas</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faClipboardList}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Reservas
+            </h1>
             <p className="admin-header-description">
               Consultar y gestionar las reservas de los huéspedes.
             </p>
@@ -343,17 +351,12 @@ export default function Reservations() {
           <div className="admin-view-actions">
             <button
               type="button"
-              className="btn btn-primary admin-action-button"
+              className="check-in-action-button"
               onClick={() => setShowManualReservationModal(true)}
             >
-              <FontAwesomeIcon icon={faPlus} className="me-2" aria-hidden="true" />
+              <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
               Nueva reserva presencial
             </button>
-            <FontAwesomeIcon
-              icon={faClipboardList}
-              className="admin-page-icon"
-              aria-hidden="true"
-            />
           </div>
         </section>
 

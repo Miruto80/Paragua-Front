@@ -272,7 +272,14 @@ export default function Rent() {
           aria-label="Encabezado de alquileres"
         >
           <div className="admin-header-copy">
-            <h1>Alquileres</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faHouse}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Alquileres
+            </h1>
             <p className="admin-header-description">
               Gestionar estadías, salidas y devolución de llaves.
             </p>
@@ -282,11 +289,6 @@ export default function Rent() {
               onSaved={refetchAlquileres}
               initialReservationId={initialReservationId}
               onClose={handleCheckInModalClose}
-            />
-            <FontAwesomeIcon
-              icon={faHouse}
-              className="admin-page-icon"
-              aria-hidden="true"
             />
           </div>
         </section>

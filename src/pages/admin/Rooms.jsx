@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBed,
   faMagnifyingGlass,
+  faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
@@ -13,6 +14,7 @@ import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { useDeleteFetch } from "../../hooks/useDeleteFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 import "../../assets/css/Admin.css";
+import "../../assets/css/CheckInAction.css";
 
 const statusLabels = {
   activa: "Activa",
@@ -171,7 +173,14 @@ export default function Rooms() {
           aria-label="Encabezado de habitaciones"
         >
           <div className="admin-header-copy">
-            <h1>Habitaciones</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faBed}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Habitaciones
+            </h1>
             <p className="admin-header-description">
               Administrar habitaciones, disponibilidad y tarifas.
             </p>
@@ -179,16 +188,12 @@ export default function Rooms() {
           <div className="admin-view-actions">
             <button
               type="button"
-              className="btn btn-primary admin-action-button"
+              className="check-in-action-button"
               onClick={handleCreate}
             >
-              + Registrar habitación
+              <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+              Registrar habitación
             </button>
-            <FontAwesomeIcon
-              icon={faBed}
-              className="admin-page-icon"
-              aria-hidden="true"
-            />
           </div>
         </section>
 

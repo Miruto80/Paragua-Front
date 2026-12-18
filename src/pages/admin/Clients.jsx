@@ -67,13 +67,17 @@ export default function Clients() {
           aria-label="Encabezado de clientes"
         >
           <div className="admin-header-copy">
-            <h1>Clientes</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faUsers}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Clientes
+            </h1>
             <p className="admin-header-description">
               Gestionar clientes y sus datos de contacto.
             </p>
-          </div>
-          <div className="admin-view-actions">
-            <FontAwesomeIcon icon={faUsers} aria-hidden="true" />
           </div>
         </section>
 

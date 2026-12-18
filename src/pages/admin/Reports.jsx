@@ -61,17 +61,18 @@ export default function Reports() {
         <header className="dashboard-view-header">
           <div>
             <p className="dashboard-view-eyebrow">Análisis del hotel</p>
-            <h1>Reportes estadísticos</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faChartLine}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Reportes estadísticos
+            </h1>
             <p className="dashboard-view-rate">
               Diseña un informe PDF y elige el periodo que quieres consultar.
             </p>
           </div>
-          <FontAwesomeIcon
-            icon={faChartLine}
-            className="d-none d-md-block"
-            style={{ fontSize: "2.5rem", color: "#f1d6c9" }}
-            aria-hidden="true"
-          />
         </header>
 
         <div className="container-fluid px-3 px-lg-4 pt-4 pb-5">

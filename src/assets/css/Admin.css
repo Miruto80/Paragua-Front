@@ -125,30 +125,22 @@
   color: #f1d6c9;
 }
 
-.admin-page-header-with-action .admin-view-actions .admin-action-button,
-.admin-page-header-with-action .admin-view-actions .check-in-action-button {
-  color: #FFFFFF;
-  background-color: var(--bs-primary);
-  border: 1px solid var(--bs-primary);
+.admin-page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
-.admin-page-header-with-action .admin-view-actions .admin-action-button:hover,
-.admin-page-header-with-action .admin-view-actions .check-in-action-button:hover {
-  color: #FFFFFF;
-  background-color: #0b5ed7;
-  border-color: #0a58ca;
+.admin-page-title__icon {
+  flex: 0 0 auto;
+  color: #f1d6c9;
+  font-size: 1.25em;
 }
 
 .admin-table-section {
   position: relative;
   z-index: 2;
   margin-top: -2.35rem;
-}
-
-@media (max-width: 991.98px) {
-  .admin-page-header-with-action .admin-page-icon {
-    display: none;
-  }
 }
 
 .dashboard-right-column {
@@ -304,14 +296,6 @@
     flex-wrap: nowrap;
   }
 
-  .admin-page-header-with-action .admin-page-icon {
-    display: none;
-  }
-
-  .admin-view-actions > svg {
-    font-size: 2.35rem;
-    color: #f1d6c9;
-  }
 }
 
 @media (max-width: 575.98px) {
@@ -355,7 +339,6 @@
     overflow-wrap: anywhere;
   }
 
-  .admin-page-header-with-action .admin-view-actions .admin-action-button,
   .admin-page-header-with-action .admin-view-actions .check-in-action-button {
     max-width: 9rem;
     padding: 0.35rem 0.5rem;
@@ -367,9 +350,6 @@
     font-size: 0.72rem;
   }
 
-  .admin-view-actions > svg {
-    font-size: 2rem;
-  }
 }
 
 

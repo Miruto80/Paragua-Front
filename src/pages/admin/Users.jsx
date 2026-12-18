@@ -79,13 +79,17 @@ export default function Users() {
       <div className="admin-page-content">
         <section className="admin-page-header" aria-label="Encabezado de usuarios">
           <div className="admin-header-copy">
-            <h1>Usuarios</h1>
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faUsers}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
+              Usuarios
+            </h1>
             <p className="admin-header-description">
               Gestionar usuarios y sus datos de acceso.
             </p>
-          </div>
-          <div className="admin-view-actions">
-            <FontAwesomeIcon icon={faUsers} aria-hidden="true" />
           </div>
         </section>
 
