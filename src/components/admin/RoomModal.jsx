@@ -62,8 +62,11 @@ export default function RoomModal({ show, onClose, onSaved, room = null }) {
   const imageActionDisabled = submitting || imageActionLoading;
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setForm((currentForm) => ({
+      ...currentForm,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   const handleImageAction = async (imageId, action) => {

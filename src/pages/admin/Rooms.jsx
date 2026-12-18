@@ -61,6 +61,10 @@ export default function Rooms() {
   } = useGetFetch("/alquileres");
   const { remove, DeleteModal } = useDeleteFetch("/habitaciones");
   const { patch, loading: statusLoading } = usePatchFetch("/habitaciones");
+  const {
+    patch: patchFeatured,
+    loading: featuredLoading,
+  } = usePatchFetch("/habitaciones");
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -157,6 +161,29 @@ export default function Rooms() {
       toast.error(
         statusError?.response?.data?.message ||
           "No se pudo cambiar el estado de la habitación.",
+      );
+    }
+  };
+
+  const handleToggleFeatured = async (id) => {
+    const room = habitaciones?.find((item) => String(item.id) === String(id));
+    if (!room) {
+      toast.error("No se encontró la habitación.");
+      return;
+    }
+
+    try {
+      await patchFeatured(`${room.id}/destacada`, { destacada: !room.destacada });
+      toast.success(
+        room.destacada
+          ? "Habitación quitada de destacadas."
+          : "Habitación marcada como destacada.",
+      );
+      await refetch();
+    } catch (featuredError) {
+      toast.error(
+        featuredError?.response?.data?.message ||
+          "No se pudo actualizar la habitación destacada.",
       );
     }
   };
@@ -342,6 +369,8 @@ export default function Rooms() {
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   onToggleStatus={handleOpenStatusModal}
+                  onToggleFeatured={handleToggleFeatured}
+                  featuredLoading={featuredLoading}
                 />
               ))}
             </div>
