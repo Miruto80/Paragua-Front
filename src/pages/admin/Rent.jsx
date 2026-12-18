@@ -16,6 +16,7 @@ import CheckInAction from "../../components/admin/CheckInAction.jsx";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
+import "../../assets/css/Admin.css";
 
 const statusLabels = {
   en_curso: "En curso",
@@ -264,52 +265,78 @@ export default function Rent() {
   ];
 
   return (
-    <div className="container-fluid px-2 px-md-4 px-lg-4 py-2">
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-4">
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-5">
-            <h3 className="card-title m-0 fw-bold text-dark">
-              <FontAwesomeIcon icon={faHouse} className="text-primary me-2" />
+    <div className="admin-page-container">
+      <div className="admin-page-content">
+        <section
+          className="admin-page-header admin-page-header-with-action"
+          aria-label="Encabezado de alquileres"
+        >
+          <div className="admin-header-copy">
+            <h1 className="admin-page-title">
+              <FontAwesomeIcon
+                icon={faHouse}
+                className="admin-page-title__icon"
+                aria-hidden="true"
+              />
               Alquileres
-            </h3>
+            </h1>
+            <p className="admin-header-description">
+              Gestionar estadías, salidas y devolución de llaves.
+            </p>
+          </div>
+          <div className="admin-view-actions">
             <CheckInAction
               onSaved={refetchAlquileres}
               initialReservationId={initialReservationId}
               onClose={handleCheckInModalClose}
             />
           </div>
+        </section>
 
-          <ReusableDataTable
-            data={rentalsList}
-            columns={columns}
-            loading={loading}
-            error={error}
-            onView={setSelectedRentalId}
-            onCheckOut={handleOpenCheckOut}
-            onKeyReturn={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "devuelta")}
-            onKeyLost={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "extraviada")}
-            options={{
-              columnDefs: [
-                { targets: 0, className: "text-center" },
-                { targets: [1, 2, 3, 4, 5, 6], className: "text-start" },
-                { targets: 7, className: "text-center" },
-              ],
-              language: {
-                search: "Buscar:",
-                lengthMenu: "Mostrar _MENU_ registros",
-                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                zeroRecords: "No se encontraron alquileres",
-                emptyTable: "No hay alquileres registrados",
-                paginate: {
-                  previous: "Anterior",
-                  next: "Siguiente",
-                },
-              },
-            }}
-            className="table table-striped table-hover mb-0 custom-table"
-          />
+        <div className="container-fluid px-3 admin-table-section">
+          <div className="row g-3">
+            <div className="col-12">
+              <div className="card border-0 shadow-sm rounded-4">
+                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3">
+                  <h2 className="h5 mb-0">Listado de alquileres</h2>
+                </div>
+                <div className="card-body px-3 px-md-4">
+                  <div className="table-responsive">
+                    <ReusableDataTable
+                      data={rentalsList}
+                      columns={columns}
+                      loading={loading}
+                      error={error}
+                      onView={setSelectedRentalId}
+                      onCheckOut={handleOpenCheckOut}
+                      onKeyReturn={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "devuelta")}
+                      onKeyLost={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "extraviada")}
+                      options={{
+                        columnDefs: [
+                          { targets: 0, className: "text-center" },
+                          { targets: [1, 2, 3, 4, 5, 6], className: "text-start" },
+                          { targets: 7, className: "text-center" },
+                        ],
+                        language: {
+                          search: "Buscar:",
+                          lengthMenu: "Mostrar _MENU_ registros",
+                          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                          zeroRecords: "No se encontraron alquileres",
+                          emptyTable: "No hay alquileres registrados",
+                          paginate: {
+                            previous: "Anterior",
+                            next: "Siguiente",
+                          },
+                        },
+                      }}
+                      className="table table-striped table-hover mb-0 custom-table"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
       {(selectedRental || checkOutRental || keyAction) && createPortal(
         <>
@@ -683,6 +710,7 @@ export default function Rent() {
         </>,
         document.body,
       )}
+      </div>
     </div>
   );
 }

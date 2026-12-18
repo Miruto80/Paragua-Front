@@ -18,6 +18,8 @@ import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 import { SERVER_URL } from "../../services/api.js";
 import ManualReservationModal from "../../components/admin/ManualReservationModal.jsx";
+import "../../assets/css/Admin.css";
+import "../../assets/css/CheckInAction.css";
 
 const statusLabels = {
   pendiente: "Pendiente",
@@ -327,58 +329,81 @@ export default function Reservations() {
   ];
 
   return (
-    <div className="container-fluid px-2 px-md-4 px-lg-4 py-2">
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-4">
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-5">
-            <h3 className="card-title m-0 fw-bold text-dark">
+    <div className="admin-page-container">
+      <div className="admin-page-content">
+        <section
+          className="admin-page-header admin-page-header-with-action"
+          aria-label="Encabezado de reservas"
+        >
+          <div className="admin-header-copy">
+            <h1 className="admin-page-title">
               <FontAwesomeIcon
                 icon={faClipboardList}
-                className="text-primary me-2"
+                className="admin-page-title__icon"
+                aria-hidden="true"
               />
               Reservas
-            </h3>
+            </h1>
+            <p className="admin-header-description">
+              Consultar y gestionar las reservas de los huéspedes.
+            </p>
+          </div>
+          <div className="admin-view-actions">
             <button
               type="button"
-              className="btn btn-primary"
+              className="check-in-action-button"
               onClick={() => setShowManualReservationModal(true)}
             >
-              <FontAwesomeIcon icon={faPlus} className="me-2" aria-hidden="true" />
+              <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
               Nueva reserva presencial
             </button>
           </div>
+        </section>
 
-          <ReusableDataTable
-            data={reservasList}
-            columns={columns}
-            loading={loading}
-            error={error}
-            onView={handleView}
-            onConfirm={handleConfirmPayment}
-            onReject={handleRejectPayment}
-            onCancel={handleCancelReservation}
-            onRentCheckIn={handlePassToRental}
-            options={{
-              columnDefs: [
-                { targets: 0, className: "text-center" },
-                { targets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], className: "text-start" },
-              ],
-              language: {
-                search: "Buscar:",
-                lengthMenu: "Mostrar _MENU_ registros",
-                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                zeroRecords: "No se encontraron reservas",
-                emptyTable: "No hay reservas registradas",
-                paginate: {
-                  previous: "Anterior",
-                  next: "Siguiente",
-                },
-              },
-            }}
-            className="table table-striped table-hover mb-0 custom-table"
-          />
+        <div className="container-fluid px-3 admin-table-section">
+          <div className="row g-3">
+            <div className="col-12">
+              <div className="card border-0 shadow-sm rounded-4">
+                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3">
+                  <h2 className="h5 mb-0">Listado de reservas</h2>
+                </div>
+                <div className="card-body px-3 px-md-4">
+                  <div className="table-responsive">
+                    <ReusableDataTable
+                      data={reservasList}
+                      columns={columns}
+                      loading={loading}
+                      error={error}
+                      onView={handleView}
+                      onConfirm={handleConfirmPayment}
+                      onReject={handleRejectPayment}
+                      onCancel={handleCancelReservation}
+                      onRentCheckIn={handlePassToRental}
+                      options={{
+                        columnDefs: [
+                          { targets: 0, className: "text-center" },
+                          { targets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], className: "text-start" },
+                        ],
+                        language: {
+                          search: "Buscar:",
+                          lengthMenu: "Mostrar _MENU_ registros",
+                          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                          zeroRecords: "No se encontraron reservas",
+                          emptyTable: "No hay reservas registradas",
+                          paginate: {
+                            previous: "Anterior",
+                            next: "Siguiente",
+                          },
+                        },
+                      }}
+                      className="table table-striped table-hover mb-0 custom-table"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
       {(selectedReservation || paymentToConfirm || paymentToReject) && createPortal(
         <>
@@ -705,6 +730,7 @@ export default function Reservations() {
           onClose={() => setShowManualReservationModal(false)}
         />
       )}
+      </div>
     </div>
   );
 }
