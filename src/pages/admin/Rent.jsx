@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { icon } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,7 +8,9 @@ import {
   faEye,
   faHouse,
   faKey,
+  faMagnifyingGlass,
   faTriangleExclamation,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -17,6 +19,7 @@ import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
 import "../../assets/css/Admin.css";
+import "../../assets/css/Rent.css";
 
 const statusLabels = {
   en_curso: "En curso",
@@ -77,6 +80,40 @@ function formatDate(value) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+function formatShortDate(value) {
+  if (!value) return "—";
+  const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
+  return new Intl.DateTimeFormat("es", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(new Date(Date.UTC(year, month - 1, day)))
+    .replaceAll(".", "");
+}
+
+function formatStayRange(start, end) {
+  if (!start || !end) return `${formatShortDate(start)} – ${formatShortDate(end)}`;
+  const startYear = String(start).slice(0, 4);
+  const endYear = String(end).slice(0, 4);
+  if (startYear !== endYear) {
+    return `${formatShortDate(start)} ${startYear} – ${formatShortDate(end)} ${endYear}`;
+  }
+  return `${formatShortDate(start)} – ${formatShortDate(end)} ${endYear}`;
+}
+
+function getNights(rental) {
+  if (rental.noches !== null && rental.noches !== undefined && rental.noches !== "") {
+    return Number(rental.noches);
+  }
+  if (!rental.fecha_entrada || !rental.fecha_salida) return null;
+  const start = Date.parse(`${rental.fecha_entrada.slice(0, 10)}T00:00:00Z`);
+  const end = Date.parse(`${rental.fecha_salida.slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(start) && Number.isFinite(end)
+    ? Math.max(0, Math.round((end - start) / 86400000))
+    : null;
+}
+
 function formatDateTime(value) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("es", {
@@ -88,6 +125,7 @@ function formatDateTime(value) {
 export default function Rent() {
   const location = useLocation();
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const initialReservationId = new URLSearchParams(location.search).get("reservaId");
   const {
     data: alquileres,
@@ -100,7 +138,48 @@ export default function Rent() {
   const [returnedKeys, setReturnedKeys] = useState([]);
   const [keyAction, setKeyAction] = useState(null);
   const [selectedRentalId, setSelectedRentalId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("todos");
+  const [search, setSearch] = useState("");
+  const [pageLength, setPageLength] = useState(10);
   const rentalsList = Array.isArray(alquileres) ? alquileres : [];
+  const searchTerm = search.trim().toLocaleLowerCase("es");
+  const filteredRentals = rentalsList.filter((rental) => {
+    if (statusFilter !== "todos" && rental.estado !== statusFilter) return false;
+    if (!searchTerm) return true;
+
+    const clientName = `${rental.cliente?.nombres || ""} ${rental.cliente?.apellidos || ""}`;
+    const roomNumbers = (rental.habitaciones || [])
+      .map(({ habitacion, habitacion_id }) => habitacion?.numero || habitacion_id)
+      .join(" ");
+    const searchableValues = [
+      rental.id,
+      clientName,
+      roomNumbers,
+      rental.fecha_entrada,
+      rental.fecha_salida,
+      rental.monto_total,
+      statusLabels[rental.estado] || rental.estado,
+    ];
+    return searchableValues.some((value) =>
+      String(value ?? "").toLocaleLowerCase("es").includes(searchTerm),
+    );
+  });
+  const hasActiveFilters = Boolean(searchTerm) || statusFilter !== "todos";
+  const resetFilters = () => {
+    setSearch("");
+    setStatusFilter("todos");
+  };
+
+  useEffect(() => {
+    const table = tableRef.current?.dt?.();
+    if (table) table.page.len(pageLength).draw();
+  }, [pageLength]);
+
+  useEffect(() => {
+    const table = tableRef.current?.dt?.();
+    if (table) table.page("first").draw("page");
+  }, [search, statusFilter, alquileres]);
+
   const checkOutRental = rentalsList.find(
     (rental) => String(rental.id) === String(checkOutRentalId),
   );
@@ -188,7 +267,6 @@ export default function Rent() {
   };
 
   const columns = [
-    { title: "ID", data: "id" },
     {
       title: "Cliente",
       data: null,
@@ -198,7 +276,8 @@ export default function Rent() {
           ? `${client.nombres ?? ""} ${client.apellidos ?? ""}`.trim()
           : "";
         const label = name || `Cliente #${rental.cliente_id}`;
-        return type === "display" ? escapeHtml(label) : label;
+        if (type !== "display") return label;
+        return `<div class="rent-client">${escapeHtml(label)}<span>Alquiler #${escapeHtml(rental.id)}</span></div>`;
       },
     },
     {
@@ -206,26 +285,37 @@ export default function Rent() {
       data: null,
       render: (_value, type, rental) => {
         const numbers = (rental.habitaciones || [])
-          .map(({ habitacion }) => habitacion?.numero)
-          .filter(Boolean);
-        const label = numbers.join(", ") || "—";
-        return type === "display" ? escapeHtml(label) : label;
+          .map(({ habitacion, habitacion_id }) => habitacion?.numero || habitacion_id)
+          .filter((number) => number !== null && number !== undefined && number !== "");
+        const label = numbers.map((number) => `Hab. ${number}`).join(", ") || "—";
+        if (type !== "display") return label;
+        return `<div class="rent-room-list">${numbers.length
+          ? numbers.map((number) => `<span class="rent-room">${escapeHtml(`Hab. ${number}`)}</span>`).join("")
+          : "—"}</div>`;
       },
     },
     {
-      title: "Entrada",
-      data: "fecha_entrada",
-      render: (value, type) => (type === "display" ? formatDate(value) : value),
-    },
-    {
-      title: "Salida",
-      data: "fecha_salida",
-      render: (value, type) => (type === "display" ? formatDate(value) : value),
+      title: "Estadía",
+      data: null,
+      render: (_value, type, rental) => {
+        const nights = getNights(rental);
+        const duration = nights === null
+          ? "Duración no disponible"
+          : `${nights} ${nights === 1 ? "noche" : "noches"}`;
+        const label = `${rental.fecha_entrada || ""} ${rental.fecha_salida || ""}`;
+        if (type !== "display") return label;
+        return `<div class="rent-stay"><span>${escapeHtml(formatStayRange(rental.fecha_entrada, rental.fecha_salida))}</span><small>${escapeHtml(duration)}</small></div>`;
+      },
     },
     {
       title: "Monto total",
       data: "monto_total",
-      render: (amount) => `$${Number(amount).toFixed(2)}`,
+      render: (amount, type) => {
+        const label = `€${Number(amount).toFixed(2)}`;
+        return type === "display"
+          ? `<span class="rent-total">${escapeHtml(label)}</span>`
+          : Number(amount) || 0;
+      },
     },
     {
       title: "Estado",
@@ -233,7 +323,7 @@ export default function Rent() {
       render: (status, type) => {
         const label = statusLabels[status] || status;
         if (type !== "display") return label;
-        return `<span class="badge ${statusClasses[status] || "bg-secondary"}">${escapeHtml(label)}</span>`;
+        return `<span class="badge rounded-pill rent-status ${statusClasses[status] || "bg-secondary"}">${escapeHtml(label || "Sin estado")}</span>`;
       },
     },
     {
@@ -296,41 +386,134 @@ export default function Rent() {
         <div className="container-fluid px-3 admin-table-section">
           <div className="row g-3">
             <div className="col-12">
-              <div className="card border-0 shadow-sm rounded-4">
-                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3">
-                  <h2 className="h5 mb-0">Listado de alquileres</h2>
-                </div>
+              <div className="card border-0 shadow-sm rounded-4 rent-card">
                 <div className="card-body px-3 px-md-4">
-                  <div className="table-responsive">
-                    <ReusableDataTable
-                      data={rentalsList}
-                      columns={columns}
-                      loading={loading}
-                      error={error}
-                      onView={setSelectedRentalId}
-                      onCheckOut={handleOpenCheckOut}
-                      onKeyReturn={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "devuelta")}
-                      onKeyLost={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "extraviada")}
-                      options={{
-                        columnDefs: [
-                          { targets: 0, className: "text-center" },
-                          { targets: [1, 2, 3, 4, 5, 6], className: "text-start" },
-                          { targets: 7, className: "text-center" },
-                        ],
-                        language: {
-                          search: "Buscar:",
-                          lengthMenu: "Mostrar _MENU_ registros",
-                          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                          zeroRecords: "No se encontraron alquileres",
-                          emptyTable: "No hay alquileres registrados",
-                          paginate: {
-                            previous: "Anterior",
-                            next: "Siguiente",
+                  <div className="rent-toolbar">
+                    <div className="rent-toolbar__main">
+                      <div className="rent-toolbar__heading">
+                        <h2>Listado de alquileres</h2>
+                        <span className="rent-toolbar__count" aria-label={`${filteredRentals.length} registros`}>
+                          {filteredRentals.length}
+                        </span>
+                      </div>
+                      <div className="rent-filters" role="group" aria-label="Filtrar alquileres por estado">
+                        {[
+                          { key: "todos", label: "Todos", count: rentalsList.length },
+                          ...Object.entries(statusLabels).map(([key, label]) => ({
+                            key,
+                            label,
+                            count: rentalsList.filter(({ estado }) => estado === key).length,
+                          })),
+                        ].map(({ key, label, count }) => (
+                          <button
+                            className={`rent-filter${statusFilter === key ? " is-active" : ""}`}
+                            type="button"
+                            key={key}
+                            aria-pressed={statusFilter === key}
+                            onClick={() => setStatusFilter(key)}
+                          >
+                            {label}<span>{count}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rent-toolbar__controls">
+                      <div className="rent-search">
+                        <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
+                        <label className="visually-hidden" htmlFor="rent-search">
+                          Buscar alquileres
+                        </label>
+                        <input
+                          id="rent-search"
+                          type="search"
+                          value={search}
+                          onChange={(event) => setSearch(event.target.value)}
+                          placeholder="Buscar por cliente, habitación o estado..."
+                        />
+                        {search && (
+                          <button
+                            type="button"
+                            className="rent-search__clear"
+                            onClick={() => setSearch("")}
+                            aria-label="Limpiar búsqueda"
+                            title="Limpiar búsqueda"
+                          >
+                            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <label className="visually-hidden" htmlFor="rent-page-length">
+                        Filas por página
+                      </label>
+                      <select
+                        id="rent-page-length"
+                        className="rent-page-length"
+                        value={pageLength}
+                        onChange={(event) => setPageLength(Number(event.target.value))}
+                        aria-label="Filas por página"
+                      >
+                        <option value={10}>10 / pág.</option>
+                        <option value={25}>25 / pág.</option>
+                        <option value={50}>50 / pág.</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="rent-table-wrap">
+                    {!loading && !error && filteredRentals.length === 0 && hasActiveFilters ? (
+                      <section className="rent-empty-state" role="status">
+                        <span className="rent-empty-state__icon" aria-hidden="true">
+                          <FontAwesomeIcon icon={faMagnifyingGlass} />
+                        </span>
+                        <h3>No se encontraron alquileres</h3>
+                        <p>Prueba limpiando el filtro de estado o la búsqueda.</p>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary mt-2"
+                          onClick={resetFilters}
+                        >
+                          Restablecer filtros
+                        </button>
+                      </section>
+                    ) : (
+                      <ReusableDataTable
+                        data={filteredRentals}
+                        columns={columns}
+                        loading={loading}
+                        error={error}
+                        loadingSkeleton
+                        tableRef={tableRef}
+                        onView={setSelectedRentalId}
+                        onCheckOut={handleOpenCheckOut}
+                        onKeyReturn={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "devuelta")}
+                        onKeyLost={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "extraviada")}
+                        options={{
+                          columnDefs: [
+                            { targets: [1, 3, 4, 5], className: "text-center" },
+                            { targets: 2, className: "rent-stay-column text-center" },
+                          ],
+                          pageLength,
+                          lengthChange: false,
+                          searching: false,
+                          autoWidth: false,
+                          layout: {
+                            topStart: null,
+                            topEnd: null,
+                            bottomStart: "info",
+                            bottomEnd: "paging",
                           },
-                        },
-                      }}
-                      className="table table-striped table-hover mb-0 custom-table"
-                    />
+                          language: {
+                            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                            zeroRecords: "No se encontraron alquileres",
+                            emptyTable: "No hay alquileres registrados",
+                            paginate: {
+                              previous: "Anterior",
+                              next: "Siguiente",
+                            },
+                          },
+                        }}
+                        className="table table-striped table-hover mb-0 custom-table"
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -410,7 +593,7 @@ export default function Rent() {
                       </div>
                       <div className="col-md-6">
                         <span className="text-muted">Total: </span>
-                        ${Number(selectedRental.monto_total).toFixed(2)}
+                        €{Number(selectedRental.monto_total).toFixed(2)}
                       </div>
                       <div className="col-md-6">
                         <span className="text-muted">Origen: </span>
@@ -448,11 +631,11 @@ export default function Rent() {
                               </div>
                               <div className="col-md-6">
                                 <span className="text-muted">Precio por persona: </span>
-                                ${Number(room.precio_por_persona).toFixed(2)}
+                                €{Number(room.precio_por_persona).toFixed(2)}
                               </div>
                               <div className="col-md-6">
                                 <span className="text-muted">Total habitación: </span>
-                                ${Number(room.monto_total).toFixed(2)}
+                                €{Number(room.monto_total).toFixed(2)}
                               </div>
                               <div className="col-md-6">
                                 <span className="text-muted">Salida real: </span>
