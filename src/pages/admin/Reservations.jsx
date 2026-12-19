@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { icon } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,8 +7,11 @@ import {
   faCheck,
   faClipboardList,
   faDoorOpen,
+  faEllipsis,
   faEye,
+  faMagnifyingGlass,
   faPlus,
+  faUser,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
@@ -20,6 +23,7 @@ import { SERVER_URL } from "../../services/api.js";
 import ManualReservationModal from "../../components/admin/ManualReservationModal.jsx";
 import "../../assets/css/Admin.css";
 import "../../assets/css/CheckInAction.css";
+import "../../assets/css/Reservations.css";
 
 const statusLabels = {
   pendiente: "Pendiente",
@@ -55,6 +59,8 @@ const actionIcons = {
   reject: icon(faXmark, { attributes: { "aria-hidden": "true" } }).html.join(""),
   cancel: icon(faBan, { attributes: { "aria-hidden": "true" } }).html.join(""),
   checkIn: icon(faDoorOpen, { attributes: { "aria-hidden": "true" } }).html.join(""),
+  menu: icon(faEllipsis, { attributes: { "aria-hidden": "true" } }).html.join(""),
+  user: icon(faUser, { attributes: { "aria-hidden": "true" } }).html.join(""),
 };
 
 function escapeHtml(value) {
@@ -85,6 +91,33 @@ function formatDate(value) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+function formatShortDate(value) {
+  if (!value) return "—";
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("es", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(new Date(Date.UTC(year, month - 1, day)))
+    .replaceAll(".", "");
+}
+
+function getPaymentSummary(reservation) {
+  const confirmedAmount = (reservation.pagos || [])
+    .filter(({ estado }) => estado === "confirmado")
+    .reduce((sum, payment) => sum + (Number(payment.monto) || 0), 0);
+  const total = Number(reservation.monto_total) || 0;
+
+  if (confirmedAmount > 0 && (total <= 0 || confirmedAmount >= total)) {
+    return { label: "Pagado", className: "bg-success" };
+  }
+  if (confirmedAmount > 0) {
+    return { label: "Parcial", className: "bg-info text-dark" };
+  }
+  return { label: "Pendiente", className: "bg-warning text-dark" };
+}
+
 function formatPaymentObservations(value) {
   if (!value) return "—";
   try {
@@ -102,6 +135,7 @@ function formatPaymentObservations(value) {
 
 export default function Reservations() {
   const navigate = useNavigate();
+  const tableRef = useRef(null);
   const {
     data: reservas,
     loading,
@@ -115,7 +149,56 @@ export default function Reservations() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionError, setRejectionError] = useState("");
   const [showManualReservationModal, setShowManualReservationModal] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("todas");
+  const [search, setSearch] = useState("");
+  const [pageLength, setPageLength] = useState(10);
   const reservasList = Array.isArray(reservas) ? reservas : [];
+  const statusFilterOptions = [
+    { key: "todas", label: "Todas", status: null },
+    ...Object.entries(statusLabels).map(([status, label]) => ({
+      key: status,
+      label,
+      status,
+    })),
+  ];
+  const searchTerm = search.trim().toLocaleLowerCase("es");
+  const filteredReservations = reservasList.filter((reservation) => {
+    if (statusFilter !== "todas" && reservation.estado !== statusFilter) return false;
+    if (!searchTerm) return true;
+
+    const clientName = `${reservation.cliente?.nombres || ""} ${reservation.cliente?.apellidos || ""}`;
+    const paymentStatus = getPaymentSummary(reservation).label;
+    const searchableValues = [
+      reservation.id,
+      clientName,
+      reservation.habitacion?.numero,
+      reservation.fecha_entrada,
+      reservation.fecha_salida,
+      reservation.cantidad_personas,
+      reservation.monto_total,
+      statusLabels[reservation.estado] || reservation.estado,
+      paymentStatus,
+    ];
+    return searchableValues.some((value) =>
+      String(value ?? "").toLocaleLowerCase("es").includes(searchTerm),
+    );
+  });
+  const hasActiveFilters = Boolean(searchTerm) || statusFilter !== "todas";
+  const resetFilters = () => {
+    setSearch("");
+    setStatusFilter("todas");
+  };
+
+  useEffect(() => {
+    const table = tableRef.current?.dt?.();
+    if (table) table.page.len(pageLength).draw();
+  }, [pageLength]);
+
+  useEffect(() => {
+    const table = tableRef.current?.dt?.();
+    if (table) table.page("first").draw("page");
+  }, [search, statusFilter, reservas]);
+
   const selectedReservation = reservasList.find(
     (reservation) => String(reservation.id) === String(selectedReservationId),
   );
@@ -222,7 +305,6 @@ export default function Reservations() {
   };
 
   const columns = [
-    { title: "ID", data: "id" },
     {
       title: "Cliente",
       data: null,
@@ -232,7 +314,17 @@ export default function Reservations() {
           ? `${client.nombres ?? ""} ${client.apellidos ?? ""}`.trim()
           : "";
         const label = name || `Cliente #${reservation.cliente_id}`;
-        return type === "display" ? escapeHtml(label) : label;
+        if (type !== "display") return label;
+        return `<div class="reservation-client">${escapeHtml(label)}<span>Reserva #${escapeHtml(reservation.id)}</span></div>`;
+      },
+    },
+    {
+      title: "Estadía",
+      data: null,
+      render: (_value, type, reservation) => {
+        const label = `${reservation.fecha_entrada || ""} ${reservation.fecha_salida || ""}`;
+        if (type !== "display") return label;
+        return `<div class="reservation-stay">${escapeHtml(formatShortDate(reservation.fecha_entrada))}<span aria-hidden="true">→</span>${escapeHtml(formatShortDate(reservation.fecha_salida))}<small>${escapeHtml(reservation.noches)} ${Number(reservation.noches) === 1 ? "noche" : "noches"}</small></div>`;
       },
     },
     {
@@ -240,41 +332,30 @@ export default function Reservations() {
       data: null,
       render: (_value, type, reservation) => {
         const room = reservation.habitacion?.numero;
-        const label = room ? `N.º ${room}` : `#${reservation.habitacion_id}`;
-        return type === "display" ? escapeHtml(label) : label;
+        const label = room ? String(room) : `#${reservation.habitacion_id}`;
+        return type === "display"
+          ? `<span class="reservation-room">${escapeHtml(label)}</span>`
+          : label;
       },
     },
     {
-      title: "Entrada",
-      data: "fecha_entrada",
-      render: (value, type) => (type === "display" ? formatDate(value) : value),
-    },
-    {
-      title: "Salida",
-      data: "fecha_salida",
-      render: (value, type) => (type === "display" ? formatDate(value) : value),
-    },
-    {
-      title: "Personas",
+      title: "Huéspedes",
       data: "cantidad_personas",
-      render: (count) => `${count} ${Number(count) === 1 ? "persona" : "personas"}`,
-    },
-    {
-      title: "Noches",
-      data: "noches",
-      render: (nights) => `${nights} ${Number(nights) === 1 ? "noche" : "noches"}`,
+      render: (count, type) => {
+        const label = `${count} ${Number(count) === 1 ? "huésped" : "huéspedes"}`;
+        return type === "display"
+          ? `<span class="reservation-guests">${actionIcons.user}${escapeHtml(count)}</span>`
+          : label;
+      },
     },
     {
       title: "Monto total",
       data: "monto_total",
-      render: (amount) => `€${Number(amount).toFixed(2)}`,
-    },
-    {
-      title: "Modalidad",
-      data: "modalidad",
-      render: (value, type) => {
-        const label = value === "online" ? "En línea" : "Presencial";
-        return type === "display" ? escapeHtml(label) : value;
+      render: (amount, type) => {
+        const label = `€${Number(amount).toFixed(2)}`;
+        return type === "display"
+          ? `<span class="reservation-total">${escapeHtml(label)}</span>`
+          : Number(amount) || 0;
       },
     },
     {
@@ -283,23 +364,16 @@ export default function Reservations() {
       render: (status, type) => {
         const label = statusLabels[status] || status;
         if (type !== "display") return label;
-        return `<span class="badge ${statusClasses[status] || "bg-secondary"}">${escapeHtml(label)}</span>`;
+        return `<span class="badge reservation-status ${statusClasses[status] || "bg-secondary"}">${escapeHtml(label)}</span>`;
       },
     },
     {
       title: "Pago",
       data: null,
       render: (_value, type, reservation) => {
-        const payments = reservation.pagos || [];
-        const label = payments.length
-          ? payments.map(({ estado }) => paymentStatusLabels[estado] || estado).join(", ")
-          : "Sin pago";
-        if (type !== "display") return label;
-        return payments.length
-          ? payments.map(({ estado }) => (
-            `<span class="badge ${paymentStatusClasses[estado] || "bg-secondary"} me-1">${escapeHtml(paymentStatusLabels[estado] || estado)}</span>`
-          )).join("")
-          : "—";
+        const payment = getPaymentSummary(reservation);
+        if (type !== "display") return payment.label;
+        return `<span class="badge reservation-payment ${payment.className}">${escapeHtml(payment.label)}</span>`;
       },
     },
     {
@@ -313,15 +387,22 @@ export default function Reservations() {
           .filter(({ estado }) => estado === "pendiente");
         const isEligibleForAction = ["pendiente", "confirmada"].includes(reservation.estado) &&
           !reservation.alquiler;
+        const hasMenuActions = pendingPayments.length > 0 || isEligibleForAction;
         return `
-          <div class="d-flex flex-wrap gap-1">
-            <button type="button" class="btn btn-sm btn-outline-primary px-2 btn-ver-producto" data-id="${escapeHtml(reservation.id)}" title="Ver detalles" aria-label="Ver detalles de la reserva ${escapeHtml(reservation.id)}">${actionIcons.view}</button>
-            ${isEligibleForAction ? `<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-pasar-alquiler" data-id="${escapeHtml(reservation.id)}" title="Pasar a alquiler" aria-label="Pasar reserva ${escapeHtml(reservation.id)} a alquiler">${actionIcons.checkIn}</button>` : ""}
-            ${pendingPayments.map((payment) => `
-              <button type="button" class="btn btn-sm btn-outline-success px-2 btn-confirmar" data-id="${escapeHtml(payment.id)}" title="Confirmar pago" aria-label="Confirmar pago ${escapeHtml(payment.id)}">${actionIcons.confirm}</button>
-              <button type="button" class="btn btn-sm btn-outline-danger px-2 btn-rechazar" data-id="${escapeHtml(payment.id)}" title="Denegar pago" aria-label="Denegar pago ${escapeHtml(payment.id)}">${actionIcons.reject}</button>
-            `).join("")}
-            ${isEligibleForAction ? `<button type="button" class="btn btn-sm btn-outline-secondary px-2 btn-cancelar-reserva" data-id="${escapeHtml(reservation.id)}" title="Cancelar reserva" aria-label="Cancelar reserva ${escapeHtml(reservation.id)}">${actionIcons.cancel}</button>` : ""}
+          <div class="reservation-actions">
+            ${isEligibleForAction ? `<button type="button" class="reservation-checkin btn-pasar-alquiler" data-id="${escapeHtml(reservation.id)}">${actionIcons.checkIn}<span>Check-in</span></button>` : ""}
+            <button type="button" class="reservation-view btn-ver-producto" data-id="${escapeHtml(reservation.id)}" title="Ver detalles" aria-label="Ver detalles de la reserva ${escapeHtml(reservation.id)}">${actionIcons.view}</button>
+            ${hasMenuActions ? `
+              <details class="reservation-actions-menu">
+                <summary aria-label="Más acciones para la reserva ${escapeHtml(reservation.id)}">${actionIcons.menu}</summary>
+                <div class="reservation-actions-menu__items">
+                  ${pendingPayments.map((payment) => `
+                    <button type="button" class="btn-confirmar" data-id="${escapeHtml(payment.id)}">${actionIcons.confirm} Confirmar pago</button>
+                    <button type="button" class="btn-rechazar" data-id="${escapeHtml(payment.id)}">${actionIcons.reject} Denegar pago</button>
+                  `).join("")}
+                  ${isEligibleForAction ? `<button type="button" class="reservation-cancel btn-cancelar-reserva" data-id="${escapeHtml(reservation.id)}">${actionIcons.cancel} Cancelar reserva</button>` : ""}
+                </div>
+              </details>` : ""}
           </div>
         `;
       },
@@ -363,41 +444,138 @@ export default function Reservations() {
         <div className="container-fluid px-3 admin-table-section">
           <div className="row g-3">
             <div className="col-12">
-              <div className="card border-0 shadow-sm rounded-4">
-                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3">
-                  <h2 className="h5 mb-0">Listado de reservas</h2>
-                </div>
+              <div className="card border-0 shadow-sm rounded-4 reservations-card">
                 <div className="card-body px-3 px-md-4">
-                  <div className="table-responsive">
-                    <ReusableDataTable
-                      data={reservasList}
-                      columns={columns}
-                      loading={loading}
-                      error={error}
-                      onView={handleView}
-                      onConfirm={handleConfirmPayment}
-                      onReject={handleRejectPayment}
-                      onCancel={handleCancelReservation}
-                      onRentCheckIn={handlePassToRental}
-                      options={{
-                        columnDefs: [
-                          { targets: 0, className: "text-center" },
-                          { targets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], className: "text-start" },
-                        ],
-                        language: {
-                          search: "Buscar:",
-                          lengthMenu: "Mostrar _MENU_ registros",
-                          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                          zeroRecords: "No se encontraron reservas",
-                          emptyTable: "No hay reservas registradas",
-                          paginate: {
-                            previous: "Anterior",
-                            next: "Siguiente",
+                  <div className="reservations-toolbar">
+                    <div className="reservations-toolbar__left">
+                      <div className="reservations-toolbar__heading">
+                        <h2>Listado de reservas</h2>
+                        <span className="reservations-toolbar__count">
+                          {filteredReservations.length} 
+                        </span>
+                      </div>
+                      <div className="reservations-filters" role="group" aria-label="Filtrar reservas por estado">
+                        {statusFilterOptions.map(({ key, label, status }) => {
+                          const count = status
+                            ? reservasList.filter((reservation) => reservation.estado === status).length
+                            : reservasList.length;
+                          return (
+                            <button
+                              className={`reservations-filter${statusFilter === key ? " is-active" : ""}`}
+                              type="button"
+                              key={key}
+                              aria-pressed={statusFilter === key}
+                              onClick={() => setStatusFilter(key)}
+                            >
+                              {label}<span>{count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="reservations-toolbar__right">
+                      <div className="reservations-search">
+                        <FontAwesomeIcon
+                          icon={faMagnifyingGlass}
+                          className="reservations-search__icon"
+                          aria-hidden="true"
+                        />
+                        <label className="visually-hidden" htmlFor="reservations-search">
+                          Buscar reservas
+                        </label>
+                        <input
+                          id="reservations-search"
+                          type="search"
+                          value={search}
+                          onChange={(event) => setSearch(event.target.value)}
+                          placeholder="Buscar por cliente, habitación, fecha o estado..."
+                          aria-label="Buscar reservas"
+                        />
+                        {search && (
+                          <button
+                            type="button"
+                            className="reservations-search__clear"
+                            onClick={() => setSearch("")}
+                            aria-label="Limpiar búsqueda"
+                            title="Limpiar búsqueda"
+                          >
+                            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <label className="visually-hidden" htmlFor="reservations-page-length">
+                        Filas por página
+                      </label>
+                      <select
+                        id="reservations-page-length"
+                        className="reservations-select reservations-select--page"
+                        value={pageLength}
+                        onChange={(event) => setPageLength(Number(event.target.value))}
+                        aria-label="Filas por página"
+                      >
+                        <option value={10}>10 / pág.</option>
+                        <option value={25}>25 / pág.</option>
+                        <option value={50}>50 / pág.</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="reservations-table-wrap reservations-table-wrap--compact">
+                    {!loading && !error && filteredReservations.length === 0 && hasActiveFilters ? (
+                      <section className="reservations-empty-state" role="status">
+                        <span className="reservations-empty-state__icon" aria-hidden="true">
+                          <FontAwesomeIcon icon={faMagnifyingGlass} />
+                        </span>
+                        <h3>No se encontraron reservas</h3>
+                        <p>Prueba limpiando el filtro de estado o la búsqueda.</p>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary mt-2"
+                          onClick={resetFilters}
+                        >
+                          Restablecer filtros
+                        </button>
+                      </section>
+                    ) : (
+                      <ReusableDataTable
+                        data={filteredReservations}
+                        columns={columns}
+                        loading={loading}
+                        error={error}
+                        loadingSkeleton
+                        tableRef={tableRef}
+                        onView={handleView}
+                        onConfirm={handleConfirmPayment}
+                        onReject={handleRejectPayment}
+                        onCancel={handleCancelReservation}
+                        onRentCheckIn={handlePassToRental}
+                        options={{
+                          columnDefs: [
+                            { targets: 1, className: "reservation-stay-column" },
+                            { targets: 4, className: "reservation-total-column" },
+                          ],
+                          pageLength,
+                          lengthChange: false,
+                          searching: false,
+                          autoWidth: true,
+                          layout: {
+                            topStart: null,
+                            topEnd: null,
+                            bottomStart: "info",
+                            bottomEnd: "paging",
                           },
-                        },
-                      }}
-                      className="table table-striped table-hover mb-0 custom-table"
-                    />
+                          language: {
+                            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                            zeroRecords: "No se encontraron reservas",
+                            emptyTable: "No hay reservas registradas",
+                            paginate: {
+                              previous: "Anterior",
+                              next: "Siguiente",
+                            },
+                          },
+                        }}
+                        className="table table-striped table-hover mb-0 custom-table"
+                      />
+                    )}
                   </div>
                 </div>
               </div>

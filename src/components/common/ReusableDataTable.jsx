@@ -3,7 +3,25 @@ import DataTable from "datatables.net-react";
 import DT from "datatables.net-bs5";
 import "datatables.net-bs5/css/dataTables.bootstrap5.css";
 
-function LoadingState() {
+function LoadingState({ columns = 5, skeleton = false }) {
+  if (skeleton) {
+    return (
+      <div className="reservations-skeleton" role="status" aria-label="Cargando reservas">
+        <span className="visually-hidden">Cargando reservas...</span>
+        {Array.from({ length: 5 }, (_, row) => (
+          <div className="reservations-skeleton__row" key={row}>
+            {Array.from({ length: columns }, (_, column) => (
+              <span
+                className={`reservations-skeleton__cell reservations-skeleton__cell--${column % 4}`}
+                key={column}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="d-flex flex-column justify-content-center align-items-center py-5 my-4">
       <div className="spinner-border text-primary mb-3" role="status" style={{ width: "3rem", height: "3rem" }}>
@@ -46,7 +64,9 @@ export default function ReusableDataTable({
   onCheckOut,
   onKeyReturn,
   onKeyLost,
-  onRentCheckIn
+  onRentCheckIn,
+  tableRef,
+  loadingSkeleton = false,
 }) {
   DataTable.use(DT);
   const containerRef = useRef(null);
@@ -99,12 +119,12 @@ export default function ReusableDataTable({
     return () => container.removeEventListener("click", handleClick);
   }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel, onCheckOut, onKeyReturn, onKeyLost, onRentCheckIn]);
 
-  if (loading) return <LoadingState />;
+  if (loading) return <LoadingState columns={columns?.length} skeleton={loadingSkeleton} />;
   if (error) return <ErrorState message={error?.message || error} />;
 
   return (
     <div ref={containerRef}>
-      <DataTable data={data} columns={columns} options={options} className={className} />
+      <DataTable ref={tableRef} data={data} columns={columns} options={options} className={className} />
     </div>
   );
 }
