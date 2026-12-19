@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import aboutImg from "../../assets/img/01.jpg";
+import aboutImg from "../../assets/img/03.jpeg";
+import aboutImg2 from "../../assets/img/04.jpeg";
+import aboutImg3 from "../../assets/img/02.jpeg";
 import "../../assets/css/About.css";
 
 export default function About() {
@@ -17,12 +19,12 @@ export default function About() {
               className="about-image about-image-back"
             />
             <img
-              src={aboutImg}
+              src={aboutImg2}
               alt="Habitaciones y ambiente de La Nueva Paragua"
               className="about-image about-image-middle"
             />
             <img
-              src={aboutImg}
+              src={aboutImg3}
               alt="Espacios de descanso en La Nueva Paragua"
               className="about-image about-image-front"
             />
