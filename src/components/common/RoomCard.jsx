@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowsRotate } from "@fortawesome/free-solid-svg-icons";
+import { faArrowsRotate, faStar } from "@fortawesome/free-solid-svg-icons";
 import { SERVER_URL } from "../../services/api.js";
 
 const floorLabels = {
@@ -29,6 +29,8 @@ export default function RoomCard({
   onEdit,
   onDelete,
   onToggleStatus,
+  onToggleFeatured,
+  featuredLoading = false,
 }) {
   const principalImage =
     room.imagenes?.find((image) => image.principal) || room.imagenes?.[0];
@@ -60,9 +62,19 @@ export default function RoomCard({
           <div className="room-grid-card__placeholder">Sin foto</div>
         )}
 
-        <span className="room-grid-card__code">#{room.id}</span>
+       
 
         <div className="room-grid-card__badges">
+          {room.destacada && (
+            <span
+              className="badge bg-warning text-dark"
+              title="Habitación destacada"
+              aria-label="Habitación destacada"
+            >
+              <FontAwesomeIcon icon={faStar} aria-hidden="true" />
+              {" "}
+            </span>
+          )}
           <span className={`badge ${badgeClass}`}>{statusLabel}</span>
           {occupiedToday && room.estatus !== "ocupada" && (
             <span className="badge bg-danger">Ocupada hoy</span>
@@ -96,6 +108,20 @@ export default function RoomCard({
       </div>
 
       <div className="room-grid-card__actions">
+        <button
+          type="button"
+          className={`btn btn-sm ${
+            room.destacada ? "btn-warning" : "btn-outline-warning"
+          }`}
+          title={room.destacada ? "Quitar de destacadas" : "Marcar como destacada"}
+          aria-label={`${
+            room.destacada ? "Quitar de destacadas" : "Marcar como destacada"
+          } la habitación ${room.numero}`}
+          disabled={featuredLoading}
+          onClick={() => onToggleFeatured?.(room.id)}
+        >
+          <FontAwesomeIcon icon={faStar} aria-hidden="true" />
+        </button>
         <button
           type="button"
           className="btn btn-sm btn-outline-secondary"
