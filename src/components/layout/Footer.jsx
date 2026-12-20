@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="footer-col-brand">
           <div className="footer-logo-container">
             <img 
-              src="src/assets/img/logo2.jpeg" // Reemplaza con la ruta de tu logo circular
+              src="src/assets/img/logo20.png" // Reemplaza con la ruta de tu logo circular
               alt="Logo Marca" 
               className="footer-logo"
             />
@@ -53,12 +53,12 @@ export default function Footer() {
 
         {/* Columna 4: Contacto & Tienda */}
         <div className="footer-col-contact">
-          <h4 className="footer-heading">CONTACTO & TIENDA</h4>
+          <h4 className="footer-heading">CONTACTO</h4>
           <p className="footer-contact-text">
-            Ubicada 
+            Calle Vargas con Calle Rondon, El Playon, Ocumare de la Costa 2112, Aragua, Venezuela
           </p>
           <p className="footer-contact-text">
-            WhatsApp: 
+            WhatsApp: +58 412 7616797
           </p>
         </div>
 
