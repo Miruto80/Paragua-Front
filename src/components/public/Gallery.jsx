@@ -1,13 +1,18 @@
-import hotelImage from "../../assets/img/01.jpg";
+import hotelImage from "../../assets/img/Piscina3.jpg";
+import hotelImage2 from "../../assets/img/Entrada2.jpg";
+import hotelImage3 from "../../assets/img/Mesas.jpg";
+import hotelImage4 from "../../assets/img/01.jpg";
+import hotelImage5 from "../../assets/img/Playon2.jpeg";
+import hotelImage6 from "../../assets/img/Pasillo.jpg";
 import "../../assets/css/Gallery.css";
 
 const galleryImages = [
-  { id: "pool", caption: "Piscina del hotel" },
-  { id: "facade", caption: "Hotel La Paragua" },
-  { id: "outdoors", caption: "Áreas exteriores" },
-  { id: "water", caption: "Un descanso junto a la piscina" },
-  { id: "stay", caption: "Tu estadía en El Playón" },
-  { id: "hotel", caption: "Conoce nuestras instalaciones" },
+  { id: "pool", caption: "Piscina del hotel", src: hotelImage },
+  { id: "facade", caption: "Hotel La Paragua", src: hotelImage2 },
+  { id: "outdoors", caption: "Áreas exteriores", src: hotelImage3 },
+  { id: "water", caption: "Un descanso junto a la piscina", src: hotelImage4 },
+  { id: "stay", caption: "Tu estadía en El Playón", src: hotelImage5 },
+  { id: "hotel", caption: "Conoce nuestras instalaciones", src: hotelImage6 },
 ];
 
 export default function Gallery() {
@@ -23,11 +28,11 @@ export default function Gallery() {
         </header>
 
         <div className="hotel-gallery-grid">
-          {galleryImages.map(({ id, caption }) => (
+          {galleryImages.map(({ id, caption, src }) => (
             <figure className={`hotel-gallery-item hotel-gallery-item--${id}`} key={id}>
               <img
-                src={hotelImage}
-                alt="Piscina y áreas exteriores del Hotel La Paragua"
+                src={src}
+                alt={caption} 
                 loading="lazy"
               />
               <figcaption>{caption}</figcaption>
