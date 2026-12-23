@@ -20,7 +20,7 @@ export default function Footer() {
           </div>
           <p className="footer-rif">RIF: J-50909733-9</p>
           <p className="footer-brand-desc">
-            EL NUEVO HOTEL LA PARAGUA, C.A - Un espacio cómodo, fresco y accesible pensado para que vengas a disfrutar de tu estadía
+            El Nuevo Hotel La Paragua, C.A - Un espacio cómodo, fresco y accesible pensado para que vengas a disfrutar de tu estadía
           </p>
           <div className="footer-socials">
             <a href="https://www.instagram.com/hotel_laparagua?xtok=MWVoZ2JzNXZ6OG03bw==" target="_blank" rel="noopener noreferrer" className="social-icon"><FontAwesomeIcon icon={faInstagram} /></a>
@@ -55,7 +55,7 @@ export default function Footer() {
         <div className="footer-col-contact">
           <h4 className="footer-heading">CONTACTO</h4>
           <p className="footer-contact-text">
-           CALLE VARGAS LOCAL 74 LOCAL N/A SECTOR EL PLAYON OCUMARE DE LA COSTA ARAGUA, ZONA POSTAL 2112
+            Calle Vargas Local 74 Local N/A Sector El Playon Ocumare De La Costa Aragua, Zona Postal 2112
           </p>
           <p className="footer-contact-text">
             WhatsApp: +58 412 7616797
