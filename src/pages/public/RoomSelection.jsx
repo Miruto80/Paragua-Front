@@ -292,181 +292,219 @@ export default function RoomSelection() {
   return (
     <main className="room-selection-page">
       <div className="room-selection-container">
-        <Link className="room-selection-back" to="/habitaciones">
-          Volver a habitaciones
-        </Link>
+        <div className="room-selection-top-card card border-0 shadow-sm p-4 p-md-5 mb-4">
+          <header className="room-selection-header">
+            <h1>Elige tus habitaciones</h1>
+            <p>Selecciona tus fechas y marca las habitaciones que prefieras para tu grupo.</p>
+          </header>
 
-        <header className="room-selection-header">
-          <span className="room-selection-eyebrow">Hotel La Paragua</span>
-          <h1>Elige tus habitaciones</h1>
-          <p>Selecciona tus fechas y marca las habitaciones que prefieras para tu grupo.</p>
-        </header>
-
-        <section className="room-selection-filters" aria-label="Fechas y personas">
-          <label>
-            <span>
-              <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
-              Entrada
-            </span>
-            <input
-              type="date"
-              value={checkIn}
-              min={minCheckIn}
-              onChange={handleCheckInChange}
-              required
-            />
-          </label>
-          <label>
-            <span>
-              <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
-              Salida
-            </span>
-            <input
-              type="date"
-              value={checkOut}
-              min={addDays(checkIn, 1)}
-              onChange={handleCheckOutChange}
-              required
-            />
-          </label>
-          <label>
-            <span>
-              <FontAwesomeIcon icon={faUsers} aria-hidden="true" />
-              ¿Cuántos son? (opcional)
-            </span>
-            <input
-              inputMode="numeric"
-              placeholder="Ej. 8"
-              value={goalInput}
-              onChange={handleGoalChange}
-            />
-          </label>
-        </section>
-
-        <div className="room-selection-layout">
-          <section className="room-selection-rooms" aria-live="polite">
-            {notice && <p className="room-selection-notice" role="status">{notice}</p>}
-            {errorMessage && <p className="room-selection-error" role="alert">{errorMessage}</p>}
-
-            {loading ? (
-              <p role="status">Buscando habitaciones disponibles...</p>
-            ) : availableRooms.length === 0 ? (
-              !errorMessage && (
-                <p className="room-selection-error" role="alert">
-                  No hay habitaciones disponibles para esas fechas. Prueba con otras fechas.
-                </p>
-              )
-            ) : (
-              roomsByCapacity.map(([roomCapacity, rooms]) => (
-                <fieldset className="room-selection-group" key={roomCapacity}>
-                  <legend>
-                    Para {roomCapacity} personas · {rooms.length}{" "}
-                    {rooms.length === 1 ? "libre" : "libres"}
-                  </legend>
-                  <div className="room-selection-options">
-                    {rooms.map((room) => {
-                      const selected = isSelected(room.id);
-                      return (
-                        <button
-                          key={room.id}
-                          type="button"
-                          className={`room-selection-option${selected ? " is-selected" : ""}`}
-                          aria-pressed={selected}
-                          disabled={!selected && selection.length >= MAX_ROOMS}
-                          onClick={() => toggleRoom(room)}
-                        >
-                          <strong>Hab. {room.numero}</strong>
-                          <span>{Number(room.piso) === 0 ? "Planta baja" : `Piso ${room.piso}`}</span>
-                          <span>{formatMoney(room.precio_por_persona)}/persona</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              ))
-            )}
+          <section className="room-selection-filters" aria-label="Fechas y personas">
+            <label>
+              <span>
+                <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+                Entrada
+              </span>
+              <input
+                type="date"
+                value={checkIn}
+                min={minCheckIn}
+                onChange={handleCheckInChange}
+                required
+              />
+            </label>
+            <label>
+              <span>
+                <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+                Salida
+              </span>
+              <input
+                type="date"
+                value={checkOut}
+                min={addDays(checkIn, 1)}
+                onChange={handleCheckOutChange}
+                required
+              />
+            </label>
+            <label>
+              <span>
+                <FontAwesomeIcon icon={faUsers} aria-hidden="true" />
+                ¿Cuántos son? (opcional)
+              </span>
+              <input
+                inputMode="numeric"
+                placeholder="Ej. 8"
+                value={goalInput}
+                onChange={handleGoalChange}
+              />
+            </label>
           </section>
+        </div>
 
-          <aside className="room-selection-summary" aria-label="Resumen de tu selección">
-            <div className="room-selection-summary-head">
-              <h2>Tu selección</h2>
+        <div className="room-selection-bottom-card card border-0 shadow-sm p-4 p-md-5">
+          <div className="room-selection-layout">
+            <section className="room-selection-rooms" aria-live="polite">
+              <p className="room-selection-instructions">
+                Selecciona las habitaciones disponibles para tu grupo. Puedes elegir varias y luego indicar cuántas personas irán en cada una.
+              </p>
+              {notice && <p className="room-selection-notice" role="status">{notice}</p>}
+              {errorMessage && <p className="room-selection-error" role="alert">{errorMessage}</p>}
+
+              {loading ? (
+                <p role="status">Buscando habitaciones disponibles...</p>
+              ) : availableRooms.length === 0 ? (
+                !errorMessage && (
+                  <p className="room-selection-error" role="alert">
+                    No hay habitaciones disponibles para esas fechas. Prueba con otras fechas.
+                  </p>
+                )
+              ) : (
+                <div className="accordion accordion-flush room-selection-accordion">
+                  {roomsByCapacity.map(([roomCapacity, rooms]) => {
+                    const hasSelectedRoom = rooms.some(({ id }) => isSelected(id));
+                    return (
+                      <div className="accordion-item" key={roomCapacity}>
+                        <h2
+                          className="accordion-header"
+                          id={`room-selection-heading-${roomCapacity}`}
+                        >
+                          <button
+                            className={`accordion-button${hasSelectedRoom ? "" : " collapsed"}`}
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target={`#room-selection-collapse-${roomCapacity}`}
+                            aria-expanded={hasSelectedRoom}
+                            aria-controls={`room-selection-collapse-${roomCapacity}`}
+                          >
+                            Para {roomCapacity} personas · {rooms.length}{" "}
+                            {rooms.length === 1 ? "libre" : "libres"}
+                          </button>
+                        </h2>
+                        <div
+                          id={`room-selection-collapse-${roomCapacity}`}
+                          className={`accordion-collapse collapse${hasSelectedRoom ? " show" : ""}`}
+                          aria-labelledby={`room-selection-heading-${roomCapacity}`}
+                        >
+                          <div className="accordion-body">
+                            <div className="room-selection-options">
+                              {rooms.map((room) => {
+                                const selected = isSelected(room.id);
+                                return (
+                                  <button
+                                    key={room.id}
+                                    type="button"
+                                    className={`room-selection-option${selected ? " is-selected" : ""}`}
+                                    aria-pressed={selected}
+                                    disabled={!selected && selection.length >= MAX_ROOMS}
+                                    onClick={() => toggleRoom(room)}
+                                  >
+                                    <strong>Hab. {room.numero}</strong>
+                                    <span>{Number(room.piso) === 0 ? "Planta baja" : `Piso ${room.piso}`}</span>
+                                    <span>{formatMoney(room.precio_por_persona)}/persona</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <aside className="room-selection-summary" aria-label="Resumen de tu selección">
+              <div className="room-selection-summary-head">
+                <h2>Tu selección</h2>
+                <button
+                  type="button"
+                  className="room-selection-toggle"
+                  aria-expanded={summaryOpen}
+                  onClick={() => setSummaryOpen((open) => !open)}
+                >
+                  {summaryOpen ? "Ocultar detalle" : "Ver detalle"}
+                </button>
+              </div>
+
+              <div className={`room-selection-list${summaryOpen ? " is-open" : ""}`}>
+                {selectedRooms.length === 0 ? (
+                  <p className="room-selection-empty">Aún no has elegido habitaciones.</p>
+                ) : (
+                  selectedRooms.map(({ room, cantidad_personas }) => (
+                    <div className="room-selection-item" key={room.id}>
+                      <div className="room-selection-item-info">
+                        <div className="room-selection-item-heading">
+                          <strong>Habitación {room.numero}</strong>
+                          <button
+                            type="button"
+                            className="room-selection-remove"
+                            aria-label={`Quitar habitación ${room.numero}`}
+                            onClick={() => toggleRoom(room)}
+                          >
+                            <FontAwesomeIcon icon={faTrash} aria-hidden="true" />
+                          </button>
+                        </div>
+                        <span>{formatMoney(room.precio_por_persona)} por persona/noche</span>
+                      </div>
+                      <label className="room-selection-guest-control">
+                        <span>Personas</span>
+                        <select
+                          aria-label={`Huéspedes para la habitación ${room.numero}`}
+                          value={cantidad_personas}
+                          onChange={(event) => changeGuestCount(room.id, event.target.value)}
+                        >
+                          {Array.from({ length: Number(room.capacidad) }, (_, index) => index + 1)
+                            .map((count) => (
+                              <option key={count} value={count}>
+                                {count} {count === 1 ? "persona" : "personas"}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {goal > 0 && (
+                <p
+                  className={`room-selection-progress${
+                    remaining === 0 ? " is-complete" : remaining < 0 ? " is-over" : ""
+                  }`}
+                  role="status"
+                >
+                  Asignadas {totalGuests} de {goal} personas
+                  {remaining > 0 && ` · faltan ${remaining}`}
+                  {remaining < 0 && ` · hay ${-remaining} de más`}
+                </p>
+              )}
+
+              <p className="room-selection-totals">
+                {selectedRooms.length} {selectedRooms.length === 1 ? "habitación" : "habitaciones"} ·{" "}
+                {totalGuests} {totalGuests === 1 ? "persona" : "personas"} · {nights}{" "}
+                {nights === 1 ? "noche" : "noches"}
+              </p>
+              <p className="room-selection-total">Total estimado: {formatMoney(totalEuro)}</p>
+              {selection.length >= MAX_ROOMS && (
+                <small>Se permiten hasta {MAX_ROOMS} habitaciones por reserva.</small>
+              )}
+
               <button
                 type="button"
-                className="room-selection-toggle"
-                aria-expanded={summaryOpen}
-                onClick={() => setSummaryOpen((open) => !open)}
+                className="room-selection-continue"
+                disabled={loading || selectedRooms.length === 0}
+                onClick={continueToCheckout}
               >
-                {summaryOpen ? "Ocultar detalle" : "Ver detalle"}
+                Continuar al checkout
               </button>
-            </div>
-
-            <div className={`room-selection-list${summaryOpen ? " is-open" : ""}`}>
-              {selectedRooms.length === 0 ? (
-                <p className="room-selection-empty">Aún no has elegido habitaciones.</p>
-              ) : (
-                selectedRooms.map(({ room, cantidad_personas }) => (
-                  <div className="room-selection-item" key={room.id}>
-                    <div>
-                      <strong>Habitación {room.numero}</strong>
-                      <span>{formatMoney(room.precio_por_persona)} por persona/noche</span>
-                    </div>
-                    <select
-                      aria-label={`Huéspedes para la habitación ${room.numero}`}
-                      value={cantidad_personas}
-                      onChange={(event) => changeGuestCount(room.id, event.target.value)}
-                    >
-                      {Array.from({ length: Number(room.capacidad) }, (_, index) => index + 1)
-                        .map((count) => (
-                          <option key={count} value={count}>
-                            {count} {count === 1 ? "persona" : "personas"}
-                          </option>
-                        ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="room-selection-remove"
-                      aria-label={`Quitar habitación ${room.numero}`}
-                      onClick={() => toggleRoom(room)}
-                    >
-                      <FontAwesomeIcon icon={faTrash} aria-hidden="true" />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {goal > 0 && (
-              <p
-                className={`room-selection-progress${
-                  remaining === 0 ? " is-complete" : remaining < 0 ? " is-over" : ""
-                }`}
-                role="status"
+              <Link
+                className="room-selection-back room-detail-back-link btn"
+                to="/habitaciones"
               >
-                Asignadas {totalGuests} de {goal} personas
-                {remaining > 0 && ` · faltan ${remaining}`}
-                {remaining < 0 && ` · hay ${-remaining} de más`}
-              </p>
-            )}
-
-            <p className="room-selection-totals">
-              {selectedRooms.length} {selectedRooms.length === 1 ? "habitación" : "habitaciones"} ·{" "}
-              {totalGuests} {totalGuests === 1 ? "persona" : "personas"} · {nights}{" "}
-              {nights === 1 ? "noche" : "noches"}
-            </p>
-            <p className="room-selection-total">Total estimado: {formatMoney(totalEuro)}</p>
-            {selection.length >= MAX_ROOMS && (
-              <small>Se permiten hasta {MAX_ROOMS} habitaciones por reserva.</small>
-            )}
-
-            <button
-              type="button"
-              className="room-selection-continue"
-              disabled={loading || selectedRooms.length === 0}
-              onClick={continueToCheckout}
-            >
-              Continuar al checkout
-            </button>
-          </aside>
+                Volver a habitaciones
+              </Link>
+            </aside>
+          </div>
         </div>
       </div>
     </main>

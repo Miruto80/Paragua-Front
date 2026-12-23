@@ -7,28 +7,25 @@
 }
 
 .rooms-content {
-  width: min(1120px, calc(100% - 2rem));
+  max-width: 1280px;
+  width: 100%;
   margin: 0 auto;
-  padding-top: 2rem;
+  padding: 2rem;
 }
 
 .rooms-page-heading {
   margin-bottom: 1.5rem;
 }
 
-.rooms-eyebrow {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: #934135;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.room-detail-panel {
+  border-radius: 10px;
+  background: #fff;
 }
 
 .rooms-page-heading h1,
 .rooms-invalid-category h1 {
-  color: #342d2a;
+  margin: 0;
+  color: #1eb3b9;
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   font-weight: 700;
   letter-spacing: normal;
@@ -36,15 +33,13 @@
 
 .rooms-page-heading p,
 .rooms-invalid-category p {
-  margin-top: 0.4rem;
-  color: #766b66;
-  font-size: 0.98rem;
+  margin: 0.5rem 0 0;
+  color: #2b2b2b;
+  font-size: 0.8rem;
 }
 
 .rooms-categories {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  margin-top: 0;
 }
 
 .rooms-category {
@@ -198,7 +193,7 @@
 
 .room-feature-content > p {
   margin-top: 0.75rem;
-  color: #766b66;
+  color: #766b66; 
   line-height: 1.5;
 }
 
@@ -277,6 +272,37 @@
 .rooms-back-link:focus-visible {
   color: #7a3329;
   text-decoration: underline;
+}
+
+.room-detail-back-link {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  margin: 1.5rem auto 0;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid #75463f;
+  border-radius: 999px;
+  background: #00ca11;
+  color: #934135;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.room-detail-back-link:hover,
+.room-detail-back-link:focus-visible {
+  border-color: #7a3329;
+  background: #7a3329;
+  color: #fff;
+  text-decoration: none;
+}
+
+.room-detail-back-link:focus-visible {
+  outline: 3px solid rgba(147, 65, 53, 0.35);
+  outline-offset: 3px;
 }
 
 .room-feature-action {
@@ -391,13 +417,7 @@
 
 @media (max-width: 700px) {
   .rooms-content {
-    width: min(100% - 1.25rem, 540px);
-    padding-top: 2rem;
-  }
-
-  .rooms-categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
+    padding: 1.25rem;
   }
 
   .rooms-category {

@@ -13,17 +13,18 @@ export default function RoomDetail() {
     <main className="rooms-page">
       <section className="rooms-content">
         {category ? (
-          <>
-            <Link className="rooms-back-link" to="/habitaciones">
+          <div className="room-detail-panel card border-0 shadow-sm p-4 p-md-5">
+            <header className="rooms-page-heading">
+              <h1>Habitaciones para {category.capacity} personas</h1>
+            </header>
+            <RoomFeatureCard capacity={category.capacity} />
+            <Link
+              className="rooms-back-link room-detail-back-link btn"
+              to="/habitaciones"
+            >
               Volver a habitaciones
             </Link>
-
-            <header className="rooms-page-heading">
-              <p>Habitaciones para {category.capacity} personas</p>
-            </header>
-
-            <RoomFeatureCard capacity={category.capacity} />
-          </>
+          </div>
         ) : (
           <div className="rooms-invalid-category" role="alert">
             <h1>Categoría no encontrada</h1>
