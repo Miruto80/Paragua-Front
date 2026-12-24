@@ -4,6 +4,14 @@
   z-index: 1030;
   background-color: #934135;
   padding: 0.4rem 0;
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paragua-navbar.is-scrolled {
+  background-color: rgba(147, 65, 53, 0);
+  padding: 0.65rem 0;
 }
 
 .paragua-navbar-shell {
@@ -13,8 +21,23 @@
   width: 100%;
   min-height: 3.2rem;
   padding: 0.1rem 0.35rem 0.1rem 0.85rem;
-  background-color: #fff;
+  background-color: #ffffff;
+  border: 1px solid rgba(140, 74, 50, 0.08);
   border-radius: 50rem;
+  box-shadow: 0 8px 22px rgba(31, 36, 33, 0.08);
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paragua-navbar.is-scrolled .paragua-navbar-shell {
+  background-color: rgba(250, 248, 245, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(140, 74, 50, 0.16);
+  box-shadow: 0 12px 28px rgba(31, 36, 33, 0.12);
 }
 
 .paragua-brand {
@@ -28,6 +51,11 @@
   width: 3rem;
   height: 3rem;
   object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.paragua-navbar.is-scrolled .paragua-logo {
+  transform: scale(0.95);
 }
 
 .paragua-navbar-toggler {
@@ -202,5 +230,16 @@
   .paragua-login-btn {
     width: 100%;
     margin: 0.35rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paragua-navbar,
+  .paragua-navbar-shell,
+  .paragua-logo,
+  .paragua-nav-link,
+  .paragua-nav-link::after,
+  .paragua-login-btn {
+    transition: none;
   }
 }

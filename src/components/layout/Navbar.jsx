@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRightFromBracket, faUser } from "@fortawesome/free-solid-svg-icons";
@@ -12,9 +13,21 @@ const links = [
 
 export default function Navbar() {
   const logout = useLogout();
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const hasSession = Boolean(
     localStorage.getItem("accessToken") && localStorage.getItem("usuario")
   );
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleMenuClose = () => {
     const menu = document.getElementById("paraguaNavbar");
@@ -24,7 +37,11 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg sticky-top paragua-navbar">
+    <nav
+      className={`navbar navbar-expand-lg sticky-top paragua-navbar${
+        isScrolled ? " is-scrolled" : ""
+      }`}
+    >
       <div className="container">
         <div className="paragua-navbar-shell">
           <Link
