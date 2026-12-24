@@ -286,17 +286,22 @@ export default function ReservationCheckout() {
         />
 
         <form className="reservation-modal-form" onSubmit={handleSubmit}>
-          <section className="reservation-checkout-section">
-            <h2>Pago Móvil</h2>
+         <section className="reservation-checkout-section">
+            <div className="reservation-section-head">
+              <h2>Pago Móvil</h2>
+              <span>Abono inicial del 20%</span>
+            </div>
+
             <div className="reservation-payment-example" role="note">
               <strong>Datos de prueba; no realices transferencias.</strong>
               <span>Banco: 0000 - Banco de ejemplo</span>
               <span>Titular: Hotel La Paragua (datos ficticios)</span>
               <span>Teléfono: 0000-0000000 · Cédula: V-00000000</span>
             </div>
+
             <div className="reservation-checkout-grid">
-              <label>
-                Banco de origen
+              <label className="reservation-field">
+                <span>Banco de origen</span>
                 <select
                   name="bancoOrigen"
                   value={payment.bancoOrigen}
@@ -312,8 +317,9 @@ export default function ReservationCheckout() {
                   ))}
                 </select>
               </label>
-              <label>
-                Referencia bancaria
+
+              <label className="reservation-field">
+                <span>Referencia bancaria</span>
                 <input
                   name="referencia"
                   inputMode="numeric"
@@ -326,8 +332,9 @@ export default function ReservationCheckout() {
                   required
                 />
               </label>
-              <label>
-                Teléfono del emisor
+
+              <label className="reservation-field">
+                <span>Teléfono del emisor</span>
                 <input
                   name="telefono"
                   type="tel"
@@ -343,8 +350,9 @@ export default function ReservationCheckout() {
                   required
                 />
               </label>
-              <label>
-                Comprobante
+
+              <label className="reservation-field">
+                <span>Comprobante</span>
                 <input
                   type="file"
                   name="comprobante"
@@ -355,46 +363,76 @@ export default function ReservationCheckout() {
                   }))}
                   required
                 />
-                <small>JPG, PNG o WEBP. Máximo 5 MB.</small>
+                <small className="reservation-file-hint">JPG, PNG o WEBP. Máximo 5 MB.</small>
               </label>
             </div>
           </section>
 
           <section className="reservation-checkout-summary">
-            <h2>Resumen de la reserva</h2>
-            <p>
-              Entrada: {reservation.checkIn} · Salida: {reservation.checkOut} ·{" "}
-              {nights} {nights === 1 ? "noche" : "noches"}
+            <div className="reservation-section-head">
+              <h2>Resumen de la reserva</h2>
+              <span>
+                {nights} {nights === 1 ? "noche" : "noches"}
+              </span>
+            </div>
+
+            <p className="reservation-summary-dates">
+              Entrada: <strong>{reservation.checkIn}</strong> · Salida: <strong>{reservation.checkOut}</strong>
             </p>
-            {reservation.rooms.map((room) => (
-              <p key={room.id}>
-                Hab. {room.numero}: {room.cantidad_personas}{" "}
-                {Number(room.cantidad_personas) === 1 ? "persona" : "personas"} × {nights} noches ·{" "}
-                {formatMoney(
-                  Number(room.precio_por_persona) *
-                    Number(room.cantidad_personas) *
-                    nights,
-                )}
-              </p>
-            ))}
-            <strong>Total de la reserva: {formatMoney(totalEuro)}</strong>
-            <strong>Abono requerido (20%): {formatMoney(depositEuro)}</strong>
-            <strong>Saldo pendiente (80%): {formatMoney(remainingEuro)}</strong>
+
+            <div className="reservation-summary-items">
+              {reservation.rooms.map((room) => (
+                <p className="reservation-summary-line" key={room.id}>
+                  <span>
+                    Hab. {room.numero} · {room.cantidad_personas}{" "}
+                    {Number(room.cantidad_personas) === 1 ? "persona" : "personas"} × {nights}{" "}
+                    {nights === 1 ? "noche" : "noches"}
+                  </span>
+                  <strong>
+                    {formatMoney(
+                      Number(room.precio_por_persona) *
+                        Number(room.cantidad_personas) *
+                        nights,
+                    )}
+                  </strong>
+                </p>
+              ))}
+            </div>
+
+            <div className="reservation-summary-breakdown">
+              <div className="reservation-summary-line">
+                <span>Total de la reserva</span>
+                <strong>{formatMoney(totalEuro)}</strong>
+              </div>
+              <div className="reservation-summary-line is-highlight">
+                <span>Abono requerido (20%)</span>
+                <strong>{formatMoney(depositEuro)}</strong>
+              </div>
+              <div className="reservation-summary-line is-muted">
+                <span>Saldo pendiente en hotel (80%)</span>
+                <strong>{formatMoney(remainingEuro)}</strong>
+              </div>
+            </div>
+
             {exchangeRate ? (
-              <strong className="reservation-total-bs">
-                Abono a transferir: {depositBs.toLocaleString("es-VE", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}{" "}
-                Bs · Tasa oficial: {exchangeRate.toLocaleString("es-VE")} Bs/EUR
-              </strong>
+              <div className="reservation-total-bs">
+                <strong>
+                  Abono a transferir:{" "}
+                  {depositBs.toLocaleString("es-VE", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  Bs
+                </strong>
+                <span>Tasa oficial: {exchangeRate.toLocaleString("es-VE")} Bs/EUR</span>
+              </div>
             ) : (
-              <p role={rateError ? "alert" : "status"}>
+              <p className="reservation-summary-rate-status" role={rateError ? "alert" : "status"}>
                 {rateError || "Consultando tasa oficial del euro..."}
               </p>
             )}
           </section>
-
+          
           <label className="reservation-terms">
             <input
               type="checkbox"
