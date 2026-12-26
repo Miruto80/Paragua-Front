@@ -6,7 +6,9 @@ import {
   faClock,
   faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import playonImage from "../../assets/img/Playon.jpeg";
+import Image from "../../assets/img/Playon.jpeg";
+import Image2 from "../../assets/img/cienaga1.jpg";
+import Image3 from "../../assets/img/malecon1.jpg";
 import "../../assets/css/AreasOfInterested.css";
 
 const places = [
@@ -15,7 +17,7 @@ const places = [
     sector: "Sector El Playón, Ocumare de la Costa",
     time: "3 min a pie",
     tag: "Sol y Arena",
-    image: playonImage,
+    image: Image,
     description:
       "Mar abierto, alquiler de toldos, música y el mejor ambiente playero a pocas cuadras caminando desde el hotel.",
     mapsUrl:
@@ -26,7 +28,7 @@ const places = [
     sector: "Muelle turístico de El Playón",
     time: "5 min en carro",
     tag: "Bahías y Lanchas",
-    image: playonImage,
+    image: Image2,
     description:
       "Punto de salida de lanchas hacia aguas cristalinas en La Ciénaga, Bahía de Cata y las playas vecinas.",
     mapsUrl:
@@ -37,7 +39,7 @@ const places = [
     sector: "Avenida principal de El Playón",
     time: "A pocas cuadras",
     tag: "Gastronomía y Ambiente",
-    image: playonImage,
+    image: Image3,
     description:
       "Restaurantes de pescado fresco, coctelería, panaderías, farmacias y vida nocturna del pueblo a tu alcance.",
     mapsUrl:
