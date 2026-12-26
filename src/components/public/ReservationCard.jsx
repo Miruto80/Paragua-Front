@@ -7,13 +7,14 @@ import {
   faCircleExclamation,
   faClock,
   faReceipt,
+  faShieldHalved,
   faTrashCan,
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 
 const statusMeta = {
   confirmada: { label: "Confirmada", icon: faCircleCheck },
-  pendiente: { label: "Pendiente", icon: faClock },
+  pendiente: { label: "Pendiente · Verificando", icon: faClock },
   cancelada: { label: "Cancelada", icon: faCircleExclamation },
   completada: { label: "Completada", icon: faCircleCheck },
 };
@@ -43,6 +44,7 @@ export default function ReservationCard({ reservation, onRequestCancel }) {
   const totalGuests = rooms.reduce((sum, h) => sum + Number(h.cantidad_personas || 0), 0);
   const canCancel = ["pendiente", "confirmada"].includes(reservation.estado);
   const lastPayment = payments[0] || null;
+  const isVerifying = reservation.estado === "pendiente" && !rejectedPayment;
 
   return (
     <article className={`my-res-card is-${reservation.estado}`}>
@@ -104,6 +106,20 @@ export default function ReservationCard({ reservation, onRequestCancel }) {
           </div>
         </div>
       </div>
+
+      {isVerifying && (
+        <div className="my-res-verifying" role="status">
+          <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
+          <div>
+            <strong>Estamos verificando tu comprobante</strong>
+            <p>
+              {lastPayment
+                ? `Recepción está validando el pago Ref. ${lastPayment.referencia}. Tu cupo sigue apartado.`
+                : "Estamos revisando tu solicitud para confirmar tu reserva."}
+            </p>
+          </div>
+        </div>
+      )}
 
       {rejectedPayment && (
         <div className="my-res-alert" role="alert">
