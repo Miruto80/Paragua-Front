@@ -1,0 +1,438 @@
+.my-reservations-page {
+  min-height: 75vh;
+  padding: 2.25rem 1rem 3.5rem;
+  background: #faf8f5;
+  color: #1f2421;
+}
+
+.my-reservations-container {
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+.my-reservations-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.my-reservations-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8c4a32;
+}
+
+.my-reservations-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  color: #1f2421;
+}
+
+.my-reservations-subtitle {
+  margin: 0.4rem 0 0;
+  color: #5c6460;
+  font-size: 0.96rem;
+}
+
+.my-reservations-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  background: #8c4a32;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(140, 74, 50, 0.2);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.my-reservations-cta:hover {
+  background: #733b27;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.my-reservations-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+}
+
+.my-res-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.15rem;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(140, 74, 50, 0.12);
+  box-shadow: 0 6px 18px rgba(31, 36, 33, 0.04);
+}
+
+.my-res-stat span {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #5c6460;
+}
+
+.my-res-stat strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #1f2421;
+}
+
+.my-res-stat.is-warning strong {
+  color: #b45309;
+}
+
+.my-res-stat.is-muted strong {
+  color: #6b7280;
+}
+
+.my-reservations-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.my-res-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 36, 33, 0.12);
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.my-res-tab span {
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
+
+.my-res-tab.is-active {
+  background: #289fb7;
+  border-color: #289fb7;
+  color: #ffffff;
+}
+
+.my-reservations-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.my-res-card {
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(140, 74, 50, 0.12);
+  box-shadow: 0 10px 26px rgba(31, 36, 33, 0.05);
+  overflow: hidden;
+}
+
+.my-res-card.is-confirmada {
+  border-left: 5px solid #289fb7;
+}
+
+.my-res-card.is-pendiente {
+  border-left: 5px solid #d97706;
+}
+
+.my-res-card.is-cancelada {
+  opacity: 0.82;
+  border-left: 5px solid #9ca3af;
+}
+
+.my-res-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(31, 36, 33, 0.07);
+}
+
+.my-res-card__code-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.my-res-card__code {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1f2421;
+}
+
+.my-res-card__dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: #4b5563;
+}
+
+.my-res-card__dates svg {
+  color: #289fb7;
+}
+
+.my-res-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.my-res-badge.is-confirmada {
+  background: rgba(40, 159, 183, 0.14);
+  color: #166577;
+}
+
+.my-res-badge.is-pendiente {
+  background: rgba(217, 119, 6, 0.14);
+  color: #92400e;
+}
+
+.my-res-badge.is-cancelada {
+  background: rgba(107, 114, 128, 0.14);
+  color: #374151;
+}
+
+.my-res-card__body {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.25rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.my-res-card__section-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #8c4a32;
+}
+
+.my-res-card__guests {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #4b5563;
+}
+
+.my-res-rooms-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.my-res-rooms-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.my-res-card__summary {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #faf8f5;
+  border: 1px solid rgba(140, 74, 50, 0.1);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.my-res-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  color: #4b5563;
+}
+
+.my-res-summary-row.is-balance {
+  padding-top: 0.45rem;
+  margin-top: 0.15rem;
+  border-top: 1px dashed rgba(31, 36, 33, 0.16);
+  color: #1f2421;
+  font-weight: 700;
+}
+
+.my-res-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 1.25rem 1rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(180, 35, 24, 0.08);
+  border: 1px solid rgba(180, 35, 24, 0.22);
+  color: #7a271a;
+  font-size: 0.86rem;
+}
+
+.my-res-alert p {
+  margin: 0.2rem 0 0;
+}
+
+.my-res-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid rgba(31, 36, 33, 0.07);
+  background: #fcfbf9;
+}
+
+.my-res-payment-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: #5c6460;
+}
+
+.my-res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.my-res-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 36, 33, 0.16);
+  background: #ffffff;
+  color: #374151;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.my-res-btn.is-primary {
+  border-color: #289fb7;
+  background: #289fb7;
+  color: #ffffff;
+}
+
+.my-res-btn.is-danger {
+  border-color: rgba(180, 35, 24, 0.35);
+  color: #b42318;
+}
+
+.my-res-btn.is-danger-solid {
+  border-color: #b42318;
+  background: #b42318;
+  color: #ffffff;
+}
+
+.my-reservations-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px dashed rgba(140, 74, 50, 0.25);
+}
+
+.my-reservations-empty svg {
+  font-size: 2rem;
+  color: #289fb7;
+  margin-bottom: 0.75rem;
+}
+
+.my-reservations-empty h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.my-reservations-empty p {
+  margin: 0 0 1.25rem;
+  color: #5c6460;
+}
+
+.my-res-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(31, 36, 33, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.my-res-modal {
+  width: min(440px, 100%);
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(31, 36, 33, 0.25);
+}
+
+.my-res-modal h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.my-res-modal p {
+  margin: 0 0 1.25rem;
+  color: #4b5563;
+  font-size: 0.92rem;
+}
+
+.my-res-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+@media (max-width: 768px) {
+  .my-reservations-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .my-res-card__body {
+    grid-template-columns: 1fr;
+  }
+
+  .my-res-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
