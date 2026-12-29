@@ -523,3 +523,25 @@
   margin: 0.2rem 0 0;
   color: #92400e;
 }
+
+.my-res-card.is-en_curso {
+  border-left: 5px solid #0f766e;
+  border-color: rgba(15, 118, 110, 0.25);
+  border-left-width: 5px;
+}
+
+.my-res-badge.is-en_curso {
+  background: rgba(15, 118, 110, 0.14);
+  color: #115e59;
+}
+
+.my-res-card.is-finalizada,
+.my-res-card.is-completada {
+  border-left: 5px solid #4b5563;
+}
+
+.my-res-badge.is-finalizada,
+.my-res-badge.is-completada {
+  background: rgba(75, 85, 99, 0.14);
+  color: #374151;
+}
