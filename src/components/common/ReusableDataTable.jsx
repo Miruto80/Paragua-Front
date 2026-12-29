@@ -62,6 +62,7 @@ export default function ReusableDataTable({
   onToggleEstatus,
   onCancel,
   onCheckOut,
+  onRenew,
   onKeyReturn,
   onKeyLost,
   onRentCheckIn,
@@ -91,6 +92,7 @@ export default function ReusableDataTable({
       const keyReturnBtn = e.target.closest(".btn-devolver-llave");
       const keyLostBtn = e.target.closest(".btn-extraviar-llave");
       const rentCheckInBtn = e.target.closest(".btn-pasar-alquiler");
+      const renewBtn = e.target.closest(".btn-renovar-alquiler");
 
       if (editBtn && onEdit) onEdit(editBtn.dataset.id);
       if (delBtn && onDelete) onDelete(delBtn.dataset.id);
@@ -113,11 +115,12 @@ export default function ReusableDataTable({
         onKeyLost(keyLostBtn.dataset.alquilerId, keyLostBtn.dataset.habitacionAlquilerId);
       }
       if (rentCheckInBtn && onRentCheckIn) onRentCheckIn(rentCheckInBtn.dataset.id);
+      if (renewBtn && onRenew) onRenew(renewBtn.dataset.id);
     };
 
     container.addEventListener("click", handleClick);
     return () => container.removeEventListener("click", handleClick);
-  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel, onCheckOut, onKeyReturn, onKeyLost, onRentCheckIn]);
+  }, [data, onEdit, onDelete, onView, onConfirm, onReject, onAvanzar, onQuote, onProduction, onImagePreview, onToggleEstatus, onCancel, onCheckOut, onKeyReturn, onKeyLost, onRentCheckIn , onRenew]);
 
   if (loading) return <LoadingState columns={columns?.length} skeleton={loadingSkeleton} />;
   if (error) return <ErrorState message={error?.message || error} />;

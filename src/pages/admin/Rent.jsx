@@ -11,8 +11,10 @@ import {
   faMagnifyingGlass,
   faTriangleExclamation,
   faXmark,
+  faCalendarPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
+import Renewal from "../../components/admin/Renewal.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import CheckInAction from "../../components/admin/CheckInAction.jsx";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
@@ -52,6 +54,7 @@ const keyStatusClasses = {
 const actionIcons = {
   details: icon(faEye, { attributes: { "aria-hidden": "true" } }).html.join(""),
   checkOut: icon(faDoorOpen, { attributes: { "aria-hidden": "true" } }).html.join(""),
+  renew: icon(faCalendarPlus, { attributes: { "aria-hidden": "true" } }).html.join(""),
   returnKey: icon(faCheck, { attributes: { "aria-hidden": "true" } }).html.join(""),
   lostKey: icon(faTriangleExclamation, { attributes: { "aria-hidden": "true" } }).html.join(""),
 };
@@ -266,6 +269,25 @@ export default function Rent() {
     }
   };
 
+const [renewalRentalId, setRenewalRentalId] = useState(null);
+
+const renewalRental = rentalsList.find(
+  (rental) => String(rental.id) === String(renewalRentalId),
+);
+
+const handleOpenRenewal = (rentalId) => {
+  const rental = rentalsList.find((item) => String(item.id) === String(rentalId));
+  if (!rental || !["en_curso", "pendiente_checkout"].includes(rental.estado)) return;
+  setRenewalRentalId(rental.id);
+};
+
+const handleConfirmRenewal = async (payload) => {
+  await patch(`${payload.alquiler_id}/renovar`, payload);
+  toast.success("Estadía renovada correctamente.");
+  setRenewalRentalId(null);
+  await refetchAlquileres();
+};
+
   const columns = [
     {
       title: "Cliente",
@@ -335,9 +357,9 @@ export default function Rent() {
         if (type !== "display") return "";
         const viewButton = `<button type="button" class="btn btn-sm btn-outline-secondary px-2 btn-ver-producto" data-id="${escapeHtml(rental.id)}" title="Ver detalles" aria-label="Ver detalles del alquiler ${escapeHtml(rental.id)}">${actionIcons.details}</button>`;
         if (["en_curso", "pendiente_checkout"].includes(rental.estado)) {
-          return `<div class="d-flex gap-1">${viewButton}<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-checkout-alquiler" data-id="${escapeHtml(rental.id)}" title="Registrar checkout" aria-label="Registrar checkout del alquiler ${escapeHtml(rental.id)}">${actionIcons.checkOut}</button></div>`;
+          const renewButton = `<button type="button" class="btn btn-sm btn-outline-info px-2 btn-renovar-alquiler" data-id="${escapeHtml(rental.id)}" title="Renovar estadía" aria-label="Renovar estadía del alquiler ${escapeHtml(rental.id)}">${actionIcons.renew}</button>`;
+          return `<div class="d-flex gap-1">${viewButton}${renewButton}<button type="button" class="btn btn-sm btn-outline-primary px-2 btn-checkout-alquiler" data-id="${escapeHtml(rental.id)}" title="Registrar checkout" aria-label="Registrar checkout del alquiler ${escapeHtml(rental.id)}">${actionIcons.checkOut}</button></div>`;
         }
-
         if (rental.estado !== "finalizada") return `<div class="d-flex gap-1">${viewButton}</div>`;
         const pendingKeys = (rental.habitaciones || [])
           .filter((room) => room.estado_llave === "pendiente_devolucion");
@@ -484,6 +506,7 @@ export default function Rent() {
                         tableRef={tableRef}
                         onView={setSelectedRentalId}
                         onCheckOut={handleOpenCheckOut}
+                        onRenew={handleOpenRenewal}
                         onKeyReturn={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "devuelta")}
                         onKeyLost={(rentalId, keyId) => handleOpenKeyAction(rentalId, keyId, "extraviada")}
                         options={{
@@ -521,7 +544,7 @@ export default function Rent() {
           </div>
         </div>
 
-      {(selectedRental || checkOutRental || keyAction) && createPortal(
+      {(selectedRental || checkOutRental || keyAction || renewalRental) && createPortal(
         <>
           {selectedRental && (
             <div
@@ -833,7 +856,14 @@ export default function Rent() {
               </div>
             </div>
           )}
-
+          {renewalRental && (
+            <Renewal
+              isOpen={Boolean(renewalRental)}
+              rental={renewalRental}
+              onClose={() => setRenewalRentalId(null)}
+              onConfirm={handleConfirmRenewal}
+            />
+          )}
           {keyAction && (
             <div
               className="modal show d-block"
