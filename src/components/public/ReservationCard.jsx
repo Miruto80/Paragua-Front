@@ -15,6 +15,8 @@ import {
 const statusMeta = {
   confirmada: { label: "Confirmada", icon: faCircleCheck },
   pendiente: { label: "Pendiente · Verificando", icon: faClock },
+  en_curso: { label: "En curso", icon: faCircleCheck },
+  finalizada: { label: "Finalizada", icon: faCircleCheck },
   cancelada: { label: "Cancelada", icon: faCircleExclamation },
   completada: { label: "Completada", icon: faCircleCheck },
 };
@@ -43,7 +45,10 @@ export default function ReservationCard({ reservation, onRequestCancel }) {
   const pendingBalance = Math.max(0, Number(reservation.monto_total || 0) - confirmedPaid);
   const totalGuests = rooms.reduce((sum, h) => sum + Number(h.cantidad_personas || 0), 0);
   const canCancel = ["pendiente", "confirmada"].includes(reservation.estado);
-  const lastPayment = payments[0] || null;
+  const lastPayment =
+    [...payments].sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    )[0] || null;
   const isVerifying = reservation.estado === "pendiente" && !rejectedPayment;
 
   return (
@@ -82,8 +87,7 @@ export default function ReservationCard({ reservation, onRequestCancel }) {
             {rooms.map((room) => (
               <li key={room.id}>
                 <span>
-                  Habitación {room.numero} ({room.cantidad_personas}{" "}
-                  {room.cantidad_personas === 1 ? "pers." : "pers."})
+                  Habitación {room.numero} ({room.cantidad_personas} pers.)
                 </span>
                 <strong>{formatMoney(room.subtotal)}</strong>
               </li>

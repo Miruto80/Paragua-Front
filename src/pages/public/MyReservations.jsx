@@ -1,106 +1,32 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBed, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faBed, faCircleExclamation, faPlus } from "@fortawesome/free-solid-svg-icons";
 import ReservationCard from "../../components/public/ReservationCard.jsx";
 import CancelReservationModal from "../../components/public/CancelReservationModal.jsx";
+import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import "../../assets/css/MyReservations.css";
 
-const initialReservations = [
-  {
-    grupo_id: "grp-1042",
-    codigo: "LP-1042",
-    fecha_entrada: "2026-12-28",
-    fecha_salida: "2026-12-30",
-    noches: 2,
-    estado: "confirmada",
-    habitaciones: [
-      { id: 1, numero: "101", cantidad_personas: 2, subtotal: 50.0 },
-      { id: 2, numero: "102", cantidad_personas: 2, subtotal: 60.0 },
-    ],
-    monto_total: 110.0,
-    monto_abono_requerido: 22.0,
-    pagos: [
-      {
-        id: 501,
-        estado: "confirmado",
-        monto: 22.0,
-        referencia: "48291044",
-        metodo_pago: "Pago Móvil",
-      },
-    ],
-  },
-  {
-    grupo_id: "grp-1051",
-    codigo: "LP-1051",
-    fecha_entrada: "2027-01-09",
-    fecha_salida: "2027-01-12",
-    noches: 3,
-    estado: "pendiente",
-    habitaciones: [
-      { id: 3, numero: "104", cantidad_personas: 4, subtotal: 132.0 },
-    ],
-    monto_total: 132.0,
-    monto_abono_requerido: 26.4,
-    pagos: [
-      {
-        id: 509,
-        estado: "pendiente",
-        monto: 26.4,
-        referencia: "99104215",
-        metodo_pago: "Pago Móvil",
-      },
-    ],
-  },
-  {
-    grupo_id: "grp-1018",
-    codigo: "LP-1018",
-    fecha_entrada: "2026-12-12",
-    fecha_salida: "2026-12-14",
-    noches: 2,
-    estado: "pendiente",
-    habitaciones: [
-      { id: 4, numero: "103", cantidad_personas: 3, subtotal: 72.0 },
-    ],
-    monto_total: 72.0,
-    monto_abono_requerido: 14.4,
-    pagos: [
-      {
-        id: 488,
-        estado: "anulado",
-        monto: 14.4,
-        referencia: "11029384",
-        metodo_pago: "Pago Móvil",
-        motivo: "El comprobante no coincide con el monto exacto en bolívares.",
-      },
-    ],
-  },
-  {
-    grupo_id: "grp-0987",
-    codigo: "LP-0987",
-    fecha_entrada: "2026-11-15",
-    fecha_salida: "2026-11-17",
-    noches: 2,
-    estado: "cancelada",
-    habitaciones: [
-      { id: 5, numero: "101", cantidad_personas: 2, subtotal: 50.0 },
-    ],
-    monto_total: 50.0,
-    monto_abono_requerido: 10.0,
-    pagos: [],
-  },
-];
-
 export default function MyReservations() {
-  const [reservations, setReservations] = useState(initialReservations);
+  const { data, loading, error } = useGetFetch("/reservas/mis-reservas");
+  const [cancelledGroups, setCancelledGroups] = useState(() => new Set());
   const [filter, setFilter] = useState("all");
   const [toCancel, setToCancel] = useState(null);
+
+  const reservations = useMemo(() => {
+    if (!Array.isArray(data)) return [];
+    return data.map((item) =>
+      cancelledGroups.has(item.grupo_id)
+        ? { ...item, estado: "cancelada" }
+        : item
+    );
+  }, [data, cancelledGroups]);
 
   const counts = useMemo(() => {
     const confirmada = reservations.filter((r) => r.estado === "confirmada").length;
     const pendiente = reservations.filter((r) => r.estado === "pendiente").length;
     const cerradas = reservations.filter((r) =>
-      ["cancelada", "completada"].includes(r.estado)
+      ["cancelada", "finalizada", "completada"].includes(r.estado)
     ).length;
 
     return {
@@ -115,7 +41,7 @@ export default function MyReservations() {
     if (filter === "all") return reservations;
     if (filter === "cerradas") {
       return reservations.filter((r) =>
-        ["cancelada", "completada"].includes(r.estado)
+        ["cancelada", "finalizada", "completada"].includes(r.estado)
       );
     }
     return reservations.filter((r) => r.estado === filter);
@@ -123,13 +49,12 @@ export default function MyReservations() {
 
   const handleConfirmCancel = () => {
     if (!toCancel) return;
-    setReservations((prev) =>
-      prev.map((item) =>
-        item.grupo_id === toCancel.grupo_id
-          ? { ...item, estado: "cancelada" }
-          : item
-      )
-    );
+    const targetId = toCancel.grupo_id;
+    setCancelledGroups((prev) => {
+      const next = new Set(prev);
+      next.add(targetId);
+      return next;
+    });
     setToCancel(null);
   };
 
@@ -205,7 +130,17 @@ export default function MyReservations() {
           </button>
         </div>
 
-        {filteredReservations.length === 0 ? (
+        {loading ? (
+          <section className="my-reservations-empty" role="status">
+            <p>Cargando tus reservas...</p>
+          </section>
+        ) : error ? (
+          <section className="my-reservations-empty" role="alert">
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+            <h2>No se pudieron cargar tus reservas</h2>
+            <p>{typeof error === "string" ? error : "Intenta de nuevo en unos momentos."}</p>
+          </section>
+        ) : filteredReservations.length === 0 ? (
           <section className="my-reservations-empty" role="status">
             <FontAwesomeIcon icon={faBed} aria-hidden="true" />
             <h2>No hay reservas en esta vista</h2>
