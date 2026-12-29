@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import aboutImg from "../../assets/img/03.jpeg";
-import aboutImg2 from "../../assets/img/04.jpeg";
-import aboutImg3 from "../../assets/img/02.jpeg";
+import aboutImg from "../../assets/img/Mesas.webp";
+import aboutImg2 from "../../assets/img/Pasillo.webp";
+import aboutImg3 from "../../assets/img/02.webp";
 import "../../assets/css/About.css";
 
 export default function About() {

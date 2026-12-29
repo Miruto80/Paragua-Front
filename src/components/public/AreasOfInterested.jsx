@@ -6,9 +6,9 @@ import {
   faClock,
   faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import Image from "../../assets/img/Playon.jpeg";
-import Image2 from "../../assets/img/cienaga1.jpg";
-import Image3 from "../../assets/img/malecon1.jpg";
+import Image from "../../assets/img/Playon.webp";
+import Image2 from "../../assets/img/cienaga1.webp";
+import Image3 from "../../assets/img/malecon1.webp";
 import "../../assets/css/AreasOfInterested.css";
 
 const places = [

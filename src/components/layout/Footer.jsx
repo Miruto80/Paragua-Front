@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="footer-col-brand">
           <div className="footer-logo-container">
             <img 
-              src="src/assets/img/logo20.png" // Reemplaza con la ruta de tu logo circular
+              src="src/assets/img/hotel/logo.webp" // Reemplaza con la ruta de tu logo circular
               alt="Logo Marca" 
               className="footer-logo"
             />
