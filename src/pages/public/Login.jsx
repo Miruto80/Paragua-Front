@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "react-toastify";
@@ -162,14 +163,14 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="mb-4">
-                <a
-                  href="#recuperar"
-                  onClick={(e) => e.preventDefault()}
+              <div className="mb-4 text-end">
+                <Link
                   className="auth-link-muted"
+                  to="/forgot"
+                  aria-label="Olvido de contraseña"
                 >
                   ¿Olvidaste tu contraseña?
-                </a>
+                </Link>
               </div>
 
               <div className="text-center">
