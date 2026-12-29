@@ -12,6 +12,7 @@ import ScrollToTop from "../components/ScrollToTop.jsx";
 import AdminRoutes from "./AdminRoutes.jsx";
 import FloatingWs from "../components/public/FloatingWs.jsx";
 import RoomSelection from "../pages/public/RoomSelection.jsx";
+import MyReservations from "../pages/public/MyReservations.jsx";
 
 function AppRoutes() {
   const location = useLocation();
@@ -32,6 +33,7 @@ function AppRoutes() {
             <Route path="/habitaciones/:capacity" element={<RoomDetail />} />
             <Route path="/reserva/checkout" element={<ReservationCheckout />} />
             <Route path="/reserva/habitaciones" element={<RoomSelection />} />
+            <Route path="/mis-reservas" element={<MyReservations />} />
 
             <Route
               path="/admin/*"

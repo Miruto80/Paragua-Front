@@ -906,6 +906,10 @@ export default function Reservations() {
       {showManualReservationModal && (
         <ManualReservationModal
           onClose={() => setShowManualReservationModal(false)}
+          onSaved={async () => {
+            toast.success("Reserva presencial registrada.");
+            await refetchReservas();
+          }}
         />
       )}
       </div>
