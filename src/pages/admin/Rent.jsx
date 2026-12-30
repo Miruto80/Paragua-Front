@@ -17,6 +17,7 @@ import { toast } from "react-toastify";
 import Renewal from "../../components/admin/Renewal.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import CheckInAction from "../../components/admin/CheckInAction.jsx";
+import RentalDetailsModal from "../../components/admin/RentalDetailsModal.jsx";
 import ReusableDataTable from "../../components/common/ReusableDataTable.jsx";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { usePatchFetch } from "../../hooks/usePatchFetch.jsx";
@@ -125,6 +126,8 @@ function formatDateTime(value) {
   }).format(new Date(value));
 }
 
+
+
 export default function Rent() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -141,6 +144,13 @@ export default function Rent() {
   const [returnedKeys, setReturnedKeys] = useState([]);
   const [keyAction, setKeyAction] = useState(null);
   const [selectedRentalId, setSelectedRentalId] = useState(null);
+  const {
+  data: rentalDetailsData,
+  loading: rentalDetailsLoading,
+  error: rentalDetailsError,
+} = useGetFetch(
+  selectedRentalId ? `/alquileres/${selectedRentalId}` : null
+);
   const [statusFilter, setStatusFilter] = useState("todos");
   const [search, setSearch] = useState("");
   const [pageLength, setPageLength] = useState(10);
@@ -190,12 +200,22 @@ export default function Rent() {
     (rental) => String(rental.id) === String(selectedRentalId),
   );
 
+  const rentalDetails =
+  rentalDetailsData?.alquiler ||
+  rentalDetailsData?.data ||
+  rentalDetailsData ||
+  selectedRental;
+
   const handleOpenCheckOut = (rentalId) => {
     const rental = rentalsList.find((item) => String(item.id) === String(rentalId));
     if (!rental || !["en_curso", "pendiente_checkout"].includes(rental.estado)) return;
     setCheckOutRentalId(rental.id);
     setReturnedKeys([]);
   };
+
+  const handleCloseDetailsModal = () => {
+  setSelectedRentalId(null);
+};
 
   const handleCheckInModalClose = () => {
     if (!initialReservationId) return;
@@ -544,234 +564,15 @@ const handleConfirmRenewal = async (payload) => {
           </div>
         </div>
 
-      {(selectedRental || checkOutRental || keyAction || renewalRental) && createPortal(
-        <>
-          {selectedRental && (
-            <div
-              className="modal show d-block"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="rental-details-title"
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) setSelectedRentalId(null);
-              }}
-            >
-              <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-                <div className="modal-content">
-                  <div className="modal-header">
-                    <h5 className="modal-title fw-bold" id="rental-details-title">
-                      Detalles del alquiler #{selectedRental.id}
-                    </h5>
-                    <button
-                      type="button"
-                      className="btn-close"
-                      aria-label="Cerrar"
-                      onClick={() => setSelectedRentalId(null)}
-                    />
-                  </div>
-                  <div className="modal-body">
-                    <h6 className="fw-bold">Huésped</h6>
-                    <div className="row g-2 mb-4">
-                      <div className="col-md-6">
-                        <span className="text-muted">Nombre: </span>
-                        {`${selectedRental.cliente?.nombres || ""} ${selectedRental.cliente?.apellidos || ""}`.trim() || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Cédula: </span>
-                        {selectedRental.cliente?.cedula || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Teléfono: </span>
-                        {selectedRental.cliente?.telefono || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Correo: </span>
-                        {selectedRental.cliente?.email || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Atendido por: </span>
-                        {selectedRental.usuario
-                          ? `${selectedRental.usuario.nombres} ${selectedRental.usuario.apellidos}`.trim()
-                          : "Sin asignar"}
-                      </div>
-                    </div>
+        <RentalDetailsModal
+  show={selectedRentalId !== null}
+  rental={rentalDetails}
+  loading={rentalDetailsLoading}
+  error={rentalDetailsError}
+  onClose={handleCloseDetailsModal}
+/>
 
-                    <h6 className="fw-bold">Estadía y origen</h6>
-                    <div className="row g-2 mb-4">
-                      <div className="col-md-6">
-                        <span className="text-muted">Entrada: </span>
-                        {formatDate(selectedRental.fecha_entrada)}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Salida: </span>
-                        {formatDate(selectedRental.fecha_salida)}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Noches: </span>
-                        {selectedRental.noches}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Estado: </span>
-                        {statusLabels[selectedRental.estado] || selectedRental.estado}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Total: </span>
-                        €{Number(selectedRental.monto_total).toFixed(2)}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Origen: </span>
-                        {selectedRental.reserva
-                          ? `Reserva #${selectedRental.reserva.id}`
-                          : "Check-in directo, sin reserva"}
-                      </div>
-                      {selectedRental.reserva && (
-                        <div className="col-md-6">
-                          <span className="text-muted">Estado de la reserva: </span>
-                          {selectedRental.reserva.estado || "—"}
-                        </div>
-                      )}
-                    </div>
-
-                    <h6 className="fw-bold">Habitaciones y llaves</h6>
-                    {selectedRental.habitaciones?.length ? (
-                      <div className="d-flex flex-column gap-2 mb-4">
-                        {selectedRental.habitaciones.map((room) => (
-                          <div className="border rounded p-3" key={room.id}>
-                            <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                              <strong>Habitación {room.habitacion?.numero || room.habitacion_id}</strong>
-                              <span className={`badge ${keyStatusClasses[room.estado_llave] || "bg-secondary"}`}>
-                                {keyStatusLabels[room.estado_llave] || room.estado_llave || "Sin estado"}
-                              </span>
-                            </div>
-                            <div className="row g-2">
-                              <div className="col-md-6">
-                                <span className="text-muted">Personas: </span>
-                                {room.cantidad_personas}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Capacidad: </span>
-                                {room.habitacion?.capacidad || "—"}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Precio por persona: </span>
-                                €{Number(room.precio_por_persona).toFixed(2)}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Total habitación: </span>
-                                €{Number(room.monto_total).toFixed(2)}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Salida real: </span>
-                                {formatDateTime(room.fecha_salida_real)}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Devolución de llave: </span>
-                                {formatDateTime(room.fecha_devolucion_llave)}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Recibida por: </span>
-                                {room.usuario_recibe_llave
-                                  ? `${room.usuario_recibe_llave.nombres} ${room.usuario_recibe_llave.apellidos}`.trim()
-                                  : "—"}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-muted mb-4">No hay habitaciones asociadas.</p>
-                    )}
-
-                    <h6 className="fw-bold">Datos adicionales</h6>
-                    <div className="row g-2 mb-4">
-                      <div className="col-md-6">
-                        <span className="text-muted">Nacionalidad: </span>
-                        {selectedRental.nacionalidad || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Edad: </span>
-                        {selectedRental.edad ?? "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Estado civil: </span>
-                        {selectedRental.estado_civil || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Ocupación: </span>
-                        {selectedRental.ocupacion || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Procedencia: </span>
-                        {selectedRental.procedencia || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Vehículo: </span>
-                        {selectedRental.vehiculo_numero || "—"}
-                      </div>
-                      <div className="col-md-6">
-                        <span className="text-muted">Mascota: </span>
-                        {selectedRental.con_mascota ? "Sí" : "No"}
-                      </div>
-                      <div className="col-12">
-                        <span className="text-muted">Dirección: </span>
-                        {selectedRental.direccion || "—"}
-                      </div>
-                      <div className="col-12">
-                        <span className="text-muted">Observaciones: </span>
-                        {selectedRental.observaciones || "—"}
-                      </div>
-                    </div>
-
-                    <h6 className="fw-bold">Pagos</h6>
-                    {selectedRental.pagos?.length ? (
-                      <div className="d-flex flex-column gap-2">
-                        {selectedRental.pagos.map((payment) => (
-                          <div className="border rounded p-3" key={payment.id}>
-                            <div className="d-flex justify-content-between gap-2 mb-2">
-                              <strong>Pago #{payment.id}</strong>
-                              <span className="badge bg-success">
-                                {payment.estado || "—"}
-                              </span>
-                            </div>
-                            <div className="row g-2">
-                              <div className="col-md-6">
-                                <span className="text-muted">Monto: </span>
-                                {Number(payment.monto).toFixed(2)} {payment.moneda}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Método: </span>
-                                {payment.metodo_pago || "—"}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Referencia: </span>
-                                {payment.referencia || "—"}
-                              </div>
-                              <div className="col-md-6">
-                                <span className="text-muted">Fecha: </span>
-                                {formatDateTime(payment.fecha)}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-muted mb-0">No hay pagos registrados.</p>
-                    )}
-                  </div>
-                  <div className="modal-footer">
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => setSelectedRentalId(null)}
-                    >
-                      Cerrar
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
+{(checkOutRental || keyAction || renewalRental) && createPortal(        <>
           {checkOutRental && (
             <div
               className="modal show d-block"
