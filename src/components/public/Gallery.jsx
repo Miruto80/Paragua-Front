@@ -7,34 +7,31 @@ import hotelImage6 from "../../assets/img/Pasillo.webp";
 import "../../assets/css/Gallery.css";
 
 const galleryImages = [
-  { id: "pool", caption: "Piscina del hotel", src: hotelImage },
-  { id: "facade", caption: "Hotel La Paragua", src: hotelImage2 },
-  { id: "outdoors", caption: "Áreas exteriores", src: hotelImage3 },
-  { id: "water", caption: "Un descanso junto a la piscina", src: hotelImage4 },
-  { id: "stay", caption: "Tu estadía en El Playón", src: hotelImage5 },
-  { id: "hotel", caption: "Conoce nuestras instalaciones", src: hotelImage6 },
+  { id: "pool", tone: "teal", caption: "Piscina del hotel", src: hotelImage },
+  { id: "facade", tone: "terracotta", caption: "El Hotel La Nueva Paragua", src: hotelImage2 },
+  { id: "outdoors", tone: "sand", caption: "Áreas exteriores", src: hotelImage3 },
+  { id: "water", tone: "teal", caption: "Un descanso junto a la piscina", src: hotelImage4 },
+  { id: "stay", tone: "terracotta", caption: "Tu estadía en El Playón", src: hotelImage5 },
+  { id: "hotel", tone: "sand", caption: "Conoce nuestras instalaciones", src: hotelImage6 },
 ];
 
 export default function Gallery() {
   return (
     <section className="hotel-gallery" aria-labelledby="hotel-gallery-title">
+      <div className="hotel-gallery-backdrop" aria-hidden="true" />
+
       <div className="hotel-gallery-container">
         <header className="hotel-gallery-heading">
-          <span className="hotel-gallery-eyebrow">Galería</span>
-          <h2 id="hotel-gallery-title">Conoce Hotel La Paragua</h2>
-          <p>
-            Un espacio para relajarte y disfrutar tu estadía en El Playón.
-          </p>
+          <h2 id="hotel-gallery-title">Conoce El Hotel La Nueva Paragua</h2>
         </header>
 
         <div className="hotel-gallery-grid">
-          {galleryImages.map(({ id, caption, src }) => (
-            <figure className={`hotel-gallery-item hotel-gallery-item--${id}`} key={id}>
-              <img
-                src={src}
-                alt={caption} 
-                loading="lazy"
-              />
+          {galleryImages.map(({ id, tone, caption, src }) => (
+            <figure
+              className={`hotel-gallery-item hotel-gallery-item--${id} hotel-gallery-item--tone-${tone}`}
+              key={id}
+            >
+              <img src={src} alt={caption} loading="lazy" />
               <figcaption>{caption}</figcaption>
             </figure>
           ))}
