@@ -296,16 +296,42 @@ const renewalRental = rentalsList.find(
 );
 
 const handleOpenRenewal = (rentalId) => {
-  const rental = rentalsList.find((item) => String(item.id) === String(rentalId));
-  if (!rental || !["en_curso", "pendiente_checkout"].includes(rental.estado)) return;
+  const rental = rentalsList.find(
+    (item) => String(item.id) === String(rentalId)
+  );
+
+  if (
+    !rental ||
+    !["en_curso", "pendiente_checkout"].includes(rental.estado)
+  ) {
+    return;
+  }
+
   setRenewalRentalId(rental.id);
 };
 
 const handleConfirmRenewal = async (payload) => {
-  await patch(`${payload.alquiler_id}/renovar`, payload);
-  toast.success("Estadía renovada correctamente.");
-  setRenewalRentalId(null);
-  await refetchAlquileres();
+  if (!renewalRentalId || mutationLoading) return;
+
+  try {
+    await patch(
+      `${renewalRentalId}/renovar`,
+      payload
+    );
+
+    toast.success("Estadía renovada correctamente.");
+
+    setRenewalRentalId(null);
+
+    await refetchAlquileres();
+  } catch (error) {
+    toast.error(
+      error?.response?.data?.message ||
+      "No se pudo renovar la estadía."
+    );
+
+    throw error;
+  }
 };
 
   const columns = [
