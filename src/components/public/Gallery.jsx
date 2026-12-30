@@ -1,9 +1,9 @@
-import hotelImage from "../../assets/img/Piscina3.jpg";
-import hotelImage2 from "../../assets/img/Entrada2.jpg";
-import hotelImage3 from "../../assets/img/Mesas.jpg";
-import hotelImage4 from "../../assets/img/01.jpg";
-import hotelImage5 from "../../assets/img/Playon2.jpeg";
-import hotelImage6 from "../../assets/img/Pasillo.jpg";
+import hotelImage from "../../assets/img/Piscina3.webp";
+import hotelImage2 from "../../assets/img/Entrada2.webp";
+import hotelImage3 from "../../assets/img/Mesas.webp";
+import hotelImage4 from "../../assets/img/01.webp";
+import hotelImage5 from "../../assets/img/Playon2.webp";
+import hotelImage6 from "../../assets/img/Pasillo.webp";
 import "../../assets/css/Gallery.css";
 
 const galleryImages = [

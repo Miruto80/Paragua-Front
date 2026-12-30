@@ -11,7 +11,7 @@ import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
 import { useGetFetch } from "../../hooks/useGetFetch.jsx";
 import { SERVER_URL } from "../../services/api.js";
-import defaultRoomImage from "../../assets/img/01.jpg";
+import defaultRoomImage from "../../assets/img/01.webp";
 import "../../assets/css/FeaturedRooms.css";
 
 const roomDescriptions = {

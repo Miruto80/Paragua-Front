@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRightFromBracket, faUser } from "@fortawesome/free-solid-svg-icons";
 import { useLogout } from "../../hooks/useLogout.jsx";
 import "../../assets/css/Navbar.css";
-import logoParagua from "../../assets/img/iso.png";
+import logoParagua from "../../assets/img/hotel/iso.webp";
 
 const links = [
   { label: "Inicio", href: "/" },

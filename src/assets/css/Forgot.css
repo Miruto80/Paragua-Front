@@ -1,0 +1,35 @@
+.forgot-card {
+  text-align: center;
+}
+
+.forgot-title {
+  margin-bottom: 0.75rem;
+}
+
+.forgot-description {
+  color: #6c757d;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.forgot-card .auth-label {
+  text-align: left;
+}
+
+.forgot-continue {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.forgot-divider {
+  height: 1px;
+  background-color: #e2ddd8;
+  margin: 1.5rem 0;
+}
+
+.forgot-back-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}

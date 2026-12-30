@@ -5,6 +5,7 @@ import Footer from "../components/layout/Footer.jsx";
 import FadeWrapper from "../components/animations/FadeWrapper.jsx";
 import Home from "../pages/public/Home.jsx";
 import Login from "../pages/public/Login.jsx";
+import Forgot from "../pages/public/Forgot.jsx";
 import Rooms from "../pages/public/Rooms.jsx";
 import RoomDetail from "../pages/public/RoomDetail.jsx";
 import ReservationCheckout from "../pages/public/ReservationCheckout.jsx";
@@ -13,6 +14,7 @@ import AdminRoutes from "./AdminRoutes.jsx";
 import FloatingWs from "../components/public/FloatingWs.jsx";
 import RoomSelection from "../pages/public/RoomSelection.jsx";
 import MyReservations from "../pages/public/MyReservations.jsx";
+import NotFound from "../pages/public/NotFound.jsx";
 
 function AppRoutes() {
   const location = useLocation();
@@ -29,6 +31,7 @@ function AppRoutes() {
           <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/forgot" element={<Forgot />} />
             <Route path="/habitaciones" element={<Rooms />} />
             <Route path="/habitaciones/:capacity" element={<RoomDetail />} />
             <Route path="/reserva/checkout" element={<ReservationCheckout />} />
@@ -41,6 +44,7 @@ function AppRoutes() {
                 <AdminRoutes />
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </FadeWrapper>
       </AnimatePresence>

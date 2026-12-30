@@ -1,0 +1,26 @@
+.not-found-card {
+  text-align: center;
+}
+
+.not-found-code {
+  color: #1eb3b9;
+  font-size: clamp(4rem, 18vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+
+.not-found-description {
+  color: #6c757d;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.not-found-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}

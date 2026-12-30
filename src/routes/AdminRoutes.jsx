@@ -9,6 +9,7 @@ import Clients from "../pages/admin/Clients.jsx";
 import Notifications from "../pages/admin/Notifications.jsx";
 import Users from "../pages/admin/Users.jsx";
 import ProtectRoute from "./ProtectRoute.jsx";
+import NotFound from "../pages/public/NotFound.jsx";
 
 function AdminRoutes() {
   return (
@@ -37,6 +38,7 @@ function AdminRoutes() {
             }
           />
           <Route path="notificaciones" element={<Notifications />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </ProtectRoute>
