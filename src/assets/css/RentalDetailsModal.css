@@ -1,0 +1,82 @@
+
+.rental-details-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.rental-details-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.rental-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.rental-details-header h5 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rental-details-close {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  color: #6c757d;
+  cursor: pointer;
+}
+
+.rental-details-body {
+  padding: 22px;
+  overflow-y: auto;
+}
+
+.rental-details-body h6 {
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.rental-details-body p {
+  margin-bottom: 10px;
+}
+
+.rental-payment-card {
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  background: #f8f9fa;
+}
+
+@media (max-width: 576px) {
+  .rental-details-overlay {
+    padding: 10px;
+  }
+
+  .rental-details-dialog {
+    max-height: 95vh;
+  }
+
+  .rental-details-body {
+    padding: 16px;
+  }
+}

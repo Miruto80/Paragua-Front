@@ -111,11 +111,14 @@ export default function RentalModal({
     vehiculo_numero: "",
   });
   const [rooms, setRooms] = useState([createRoomRow(1)]);
-  const [payment, setPayment] = useState({
+  const [payments, setPayments] = useState([
+  {
+    id: 1,
     metodo_pago: "",
     monto: "",
     referencia: "",
-  });
+  },
+]);
   const [submitNotice, setSubmitNotice] = useState("");
   const [reservationLookupId, setReservationLookupId] = useState(
     initialReservationId ? String(initialReservationId) : "",
@@ -325,16 +328,20 @@ export default function RentalModal({
     total - (reservationData ? confirmedPaymentsInEuros : 0),
     0,
   );
-  const currentPaymentInEuros = Number(payment.monto || 0);
-  const pendingBalance = Math.max(
-    balanceBeforeCurrentPayment -
-      (registerPayment ? currentPaymentInEuros : 0),
-    0,
-  );
-  const maxPaymentAmount = balanceBeforeCurrentPayment;
-  const paymentAmountInBolivares = exchangeRate
-    ? Number((Number(payment.monto || 0) * exchangeRate).toFixed(2))
-    : null;
+  const currentPaymentInEuros = payments.reduce(
+  (total, paymentItem) => total + (Number(paymentItem.monto) || 0),
+  0,
+);
+
+const pendingBalance = Math.max(
+  balanceBeforeCurrentPayment -
+    (registerPayment ? currentPaymentInEuros : 0),
+  0,
+);
+
+const paymentAmountInBolivares = exchangeRate
+  ? Number((currentPaymentInEuros * exchangeRate).toFixed(2))
+  : null;
 
   const handleGuestChange = (event) => {
     const { name, value } = event.target;
@@ -407,11 +414,43 @@ export default function RentalModal({
     setSubmitNotice("");
   };
 
-  const handlePaymentChange = (event) => {
-    const { name, value } = event.target;
-    setPayment((currentPayment) => ({ ...currentPayment, [name]: value }));
-    setSubmitNotice("");
-  };
+  const handlePaymentChange = (id, event) => {
+  const { name, value } = event.target;
+
+  setPayments((currentPayments) =>
+    currentPayments.map((item) =>
+      item.id === id
+        ? { ...item, [name]: value }
+        : item,
+    ),
+  );
+
+  setSubmitNotice("");
+};
+
+const handleAddPayment = () => {
+  setPayments((currentPayments) => [
+    ...currentPayments,
+    {
+      id: Math.max(0, ...currentPayments.map((item) => item.id)) + 1,
+      metodo_pago: "",
+      monto: "",
+      referencia: "",
+    },
+  ]);
+
+  setSubmitNotice("");
+};
+
+const handleRemovePayment = (id) => {
+  setPayments((currentPayments) =>
+    currentPayments.length > 1
+      ? currentPayments.filter((item) => item.id !== id)
+      : currentPayments
+  );
+
+  setSubmitNotice("");
+};
 
   const resetReservationFields = () => {
     const today = toDateInputValue(new Date());
@@ -433,8 +472,14 @@ export default function RentalModal({
       vehiculo_numero: "",
     });
     setClientLookupCedula("");
-    setPayment({ metodo_pago: "", monto: "", referencia: "" });
-    setRegisterPayment(false);
+setPayments([
+  {
+    id: 1,
+    metodo_pago: "",
+    monto: "",
+    referencia: "",
+  },
+]);  setRegisterPayment(false);
   };
 
   const clearReservationSelection = () => {
@@ -498,70 +543,163 @@ export default function RentalModal({
   };
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (step < 4) {
-      handleNext();
-      return;
-    }
-    if (reservationId && !reservationData) {
-      setSubmitNotice("Consulta la reserva antes de registrar el check-in.");
-      return;
-    }
-    if (reservationData?.alquiler_existente) {
-      setSubmitNotice("Esta reserva ya tiene un alquiler registrado.");
-      return;
-    }
-    if (registerPayment && !exchangeRate) {
-      setSubmitNotice(exchangeRateError || "Espera a que se cargue la tasa oficial del euro.");
-      return;
-    }
-    if (registerPayment && reservationData && confirmedPaymentsHaveUnsupportedCurrency) {
-      setSubmitNotice("No se puede calcular el saldo porque hay un pago confirmado sin tasa de cambio válida.");
+  event.preventDefault();
+
+  if (step < 4) {
+    handleNext();
+    return;
+  }
+
+  if (reservationId && !reservationData) {
+    setSubmitNotice(
+      "Consulta la reserva antes de registrar el check-in.",
+    );
+    return;
+  }
+
+  if (reservationData?.alquiler_existente) {
+    setSubmitNotice(
+      "Esta reserva ya tiene un alquiler registrado.",
+    );
+    return;
+  }
+
+  if (
+    registerPayment &&
+    !exchangeRate
+  ) {
+    setSubmitNotice(
+      exchangeRateError ||
+      "Espera a que se cargue la tasa oficial del euro.",
+    );
+    return;
+  }
+
+  if (
+    registerPayment &&
+    reservationData &&
+    confirmedPaymentsHaveUnsupportedCurrency
+  ) {
+    setSubmitNotice(
+      "No se puede calcular el saldo porque hay un pago confirmado sin tasa de cambio válida.",
+    );
+    return;
+  }
+
+  // Validar los pagos antes de enviarlos.
+  if (registerPayment) {
+    if (!payments.length) {
+      setSubmitNotice(
+        "Debes agregar al menos un pago.",
+      );
       return;
     }
 
-    const payload = {
-      cliente: {
-        nombres: guestData.nombres,
-        apellidos: guestData.apellidos,
-        cedula: guestData.cedula,
-        telefono: guestData.telefono,
-      },
-      fecha_entrada: stayCheckIn,
-      fecha_salida: stayCheckOut,
-      habitaciones: rentalRooms.map((room) => ({
-        habitacion_id: Number(room.habitacion_id),
-        cantidad_personas: Number(room.cantidad_personas),
-        precio_por_persona: Number(room.precio_por_persona),
-      })),
-      nacionalidad: guestData.nacionalidad,
-      edad: guestData.edad === "" ? undefined : Number(guestData.edad),
-      estado_civil: guestData.estado_civil,
-      ocupacion: guestData.ocupacion,
-      procedencia: guestData.procedencia,
-      direccion: guestData.direccion,
-      vehiculo_numero: guestData.vehiculo_numero,
-      con_mascota: hasPet,
-    };
-    if (registerPayment) {
-      payload.pago = {
-        metodo_pago: payment.metodo_pago,
-        monto: Number(payment.monto),
-        referencia: payment.referencia,
-        moneda: "EUR",
-      };
-    }
-    if (reservationData) payload.reserva_id = Number(reservationId);
+    for (let index = 0; index < payments.length; index++) {
+      const item = payments[index];
+      const amount = Number(item.monto);
 
-    try {
-      await postRental(payload);
-      await onSaved?.();
-      onClose();
-    } catch (error) {
-      setSubmitNotice(getErrorMessage(error));
+      if (!item.metodo_pago) {
+        setSubmitNotice(
+          `Selecciona el método de pago del pago ${index + 1}.`,
+        );
+        return;
+      }
+
+      if (
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
+        setSubmitNotice(
+          `Introduce un monto válido para el pago ${index + 1}.`,
+        );
+        return;
+      }
+
+      if (
+        ["transferencia", "pago_movil"].includes(item.metodo_pago) &&
+        !item.referencia.trim()
+      ) {
+        setSubmitNotice(
+          `Introduce la referencia del pago ${index + 1}.`,
+        );
+        return;
+      }
     }
+
+    const totalPagadoEnCentimos = payments.reduce(
+      (sum, item) =>
+        sum + Math.round(Number(item.monto) * 100),
+      0,
+    );
+
+    const saldoEnCentimos = Math.round(
+      balanceBeforeCurrentPayment * 100,
+    );
+
+    if (totalPagadoEnCentimos > saldoEnCentimos) {
+      setSubmitNotice(
+        "La suma de los pagos supera el saldo pendiente del alquiler.",
+      );
+      return;
+    }
+  }
+
+  const payload = {
+    cliente: {
+      nombres: guestData.nombres,
+      apellidos: guestData.apellidos,
+      cedula: guestData.cedula,
+      telefono: guestData.telefono,
+    },
+
+    fecha_entrada: stayCheckIn,
+    fecha_salida: stayCheckOut,
+
+    habitaciones: rentalRooms.map((room) => ({
+      habitacion_id: Number(room.habitacion_id),
+      cantidad_personas: Number(room.cantidad_personas),
+      precio_por_persona: Number(room.precio_por_persona),
+    })),
+
+    nacionalidad: guestData.nacionalidad,
+    edad:
+      guestData.edad === ""
+        ? undefined
+        : Number(guestData.edad),
+
+    estado_civil: guestData.estado_civil,
+    ocupacion: guestData.ocupacion,
+    procedencia: guestData.procedencia,
+    direccion: guestData.direccion,
+    vehiculo_numero: guestData.vehiculo_numero,
+    con_mascota: hasPet,
   };
 
+  // Enviar todos los pagos en un arreglo.
+  if (registerPayment) {
+    payload.pagos = payments.map(
+      ({ metodo_pago, monto, referencia }) => ({
+        metodo_pago,
+        monto: Number(monto),
+        referencia: referencia.trim(),
+        moneda: "EUR",
+      }),
+    );
+  }
+
+  if (reservationData) {
+    payload.reserva_id = Number(reservationId);
+  }
+
+  try {
+    await postRental(payload);
+    await onSaved?.();
+    onClose();
+  } catch (error) {
+    setSubmitNotice(getErrorMessage(error));
+  }
+};
   return (
     <div
       className="modal fade show d-block rental-modal"
@@ -1179,127 +1317,276 @@ export default function RentalModal({
               </div>
               )}
 
-              {step === 4 && (
-                <section className="rental-form-section" aria-labelledby="payment-section-title">
-                  <h3 id="payment-section-title">Forma de pago</h3>
-                  <div className="rental-payment-summary">
-                    <span>Total del alquiler</span>
-                    <strong>€ {formatCurrency(total)}</strong>
-                  </div>
-                  <div className="form-check mt-3">
-                    <input
-                      id="rental-register-payment"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={registerPayment}
-                      disabled={Boolean(
-                        balanceBeforeCurrentPayment <= 0 ||
-                        (reservationData && confirmedPaymentsHaveUnsupportedCurrency)
-                      )}
-                      onChange={(event) => {
-                        setRegisterPayment(event.target.checked);
-                        setSubmitNotice("");
-                      }}
-                    />
-                    <label className="form-check-label" htmlFor="rental-register-payment">
-                      Registrar un pago de liquidación ahora
+             
+{step === 4 && (
+  <section
+    className="rental-form-section"
+    aria-labelledby="payment-section-title"
+  >
+    <h3 id="payment-section-title">Forma de pago</h3>
+
+    <div className="rental-payment-summary">
+      <span>Total del alquiler</span>
+      <strong>€ {formatCurrency(total)}</strong>
+    </div>
+
+    {reservationData && (
+      <div className="small text-muted mt-2">
+        Saldo pendiente de la reserva:
+        {" "}
+        € {formatCurrency(balanceBeforeCurrentPayment)}
+      </div>
+    )}
+
+    <div className="form-check mt-3">
+      <input
+        id="rental-register-payment"
+        className="form-check-input"
+        type="checkbox"
+        checked={registerPayment}
+        disabled={Boolean(
+          balanceBeforeCurrentPayment <= 0 ||
+          (
+            reservationData &&
+            confirmedPaymentsHaveUnsupportedCurrency
+          )
+        )}
+        onChange={(event) => {
+          const checked = event.target.checked;
+
+          setRegisterPayment(checked);
+
+          if (!checked) {
+            setPayments([
+              {
+                id: 1,
+                metodo_pago: "",
+                monto: "",
+                referencia: "",
+              },
+            ]);
+          }
+
+          setSubmitNotice("");
+        }}
+      />
+
+      <label
+        className="form-check-label"
+        htmlFor="rental-register-payment"
+      >
+        Registrar pagos ahora
+      </label>
+    </div>
+
+    {registerPayment ? (
+      <>
+        <div className="d-flex justify-content-between align-items-center mt-4 mb-3">
+          <h4 className="h6 mb-0">
+            Pagos recibidos
+          </h4>
+
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm"
+            onClick={handleAddPayment}
+          >
+            <FontAwesomeIcon
+              icon={faPlus}
+              className="me-2"
+            />
+            Agregar pago
+          </button>
+        </div>
+
+        <div className="d-grid gap-3">
+          {payments.map((item, index) => (
+            <div
+              className="rental-room-row"
+              key={item.id}
+            >
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <strong>
+                  Pago {index + 1}
+                </strong>
+
+                <button
+                  type="button"
+                  className="btn btn-outline-danger btn-sm"
+                  title="Eliminar pago"
+                  aria-label={`Eliminar pago ${index + 1}`}
+                  disabled={payments.length === 1}
+                  onClick={() => handleRemovePayment(item.id)}
+                >
+                  <FontAwesomeIcon icon={faTrash} />
+                </button>
+              </div>
+
+              <div className="row g-3">
+                <div className="col-md-6">
+                  <label
+                    className="form-label"
+                    htmlFor={`rental-payment-method-${item.id}`}
+                  >
+                    Método de pago
+                  </label>
+
+                  <select
+                    id={`rental-payment-method-${item.id}`}
+                    name="metodo_pago"
+                    className="form-select"
+                    value={item.metodo_pago}
+                    onChange={(event) =>
+                      handlePaymentChange(item.id, event)
+                    }
+                    required
+                  >
+                    <option value="">
+                      Seleccionar método
+                    </option>
+
+                    <option value="efectivo">
+                      Efectivo
+                    </option>
+
+                    <option value="transferencia">
+                      Transferencia
+                    </option>
+
+                    <option value="pago_movil">
+                      Pago Móvil
+                    </option>
+
+                    <option value="tarjeta">
+                      Tarjeta
+                    </option>
+
+                    <option value="otro">
+                      Otro
+                    </option>
+                  </select>
+                </div>
+
+                <div className="col-md-6">
+                  <label
+                    className="form-label"
+                    htmlFor={`rental-payment-amount-${item.id}`}
+                  >
+                    Monto recibido (€)
+                  </label>
+
+                  <input
+                    id={`rental-payment-amount-${item.id}`}
+                    name="monto"
+                    type="number"
+                    className="form-control"
+                    min="0.01"
+                    step="0.01"
+                    value={item.monto}
+                    onChange={(event) =>
+                      handlePaymentChange(item.id, event)
+                    }
+                    required
+                  />
+                </div>
+
+                {[
+                  "transferencia",
+                  "pago_movil",
+                ].includes(item.metodo_pago) && (
+                  <div className="col-12">
+                    <label
+                      className="form-label"
+                      htmlFor={`rental-payment-reference-${item.id}`}
+                    >
+                      {item.metodo_pago === "pago_movil"
+                        ? "Referencia de Pago Móvil"
+                        : "Referencia de transferencia"}
                     </label>
+
+                    <input
+                      id={`rental-payment-reference-${item.id}`}
+                      name="referencia"
+                      className="form-control"
+                      value={item.referencia}
+                      onChange={(event) =>
+                        handlePaymentChange(item.id, event)
+                      }
+                      maxLength={100}
+                      required
+                    />
                   </div>
-                  {registerPayment ? (
-                  <>
-                  <div className="row g-3 mt-1">
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="rental-payment-method">
-                        Método de pago
-                      </label>
-                      <select
-                        id="rental-payment-method"
-                        name="metodo_pago"
-                        className="form-select"
-                        value={payment.metodo_pago}
-                        onChange={handlePaymentChange}
-                        required={registerPayment}
-                      >
-                        <option value="">Seleccionar método</option>
-                        <option value="efectivo">Efectivo</option>
-                        <option value="transferencia">Transferencia</option>
-                        <option value="tarjeta">Tarjeta</option>
-                        <option value="otro">Otro</option>
-                      </select>
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="rental-payment-amount">
-                        Monto recibido (€)
-                      </label>
-                      <input
-                        id="rental-payment-amount"
-                        name="monto"
-                        type="number"
-                        className="form-control"
-                        min="0.01"
-                        max={maxPaymentAmount > 0 ? maxPaymentAmount : undefined}
-                        step="0.01"
-                        value={payment.monto}
-                        onChange={handlePaymentChange}
-                        required={registerPayment}
-                      />
-                    </div>
-                    {payment.metodo_pago === "transferencia" && (
-                      <div className="col-12">
-                        <label className="form-label" htmlFor="rental-payment-reference">
-                          Referencia de transferencia
-                        </label>
-                        <input
-                          id="rental-payment-reference"
-                          name="referencia"
-                          className="form-control"
-                          value={payment.referencia}
-                          onChange={handlePaymentChange}
-                          maxLength={100}
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <div className="rental-payment-balance mt-3">
-                    <span>Saldo pendiente</span>
-                    <strong>
-                      {reservationData && confirmedPaymentsHaveUnsupportedCurrency
-                        ? "No disponible"
-                        : `€ ${formatCurrency(pendingBalance)}`}
-                    </strong>
-                  </div>
-                  {registerPayment && (
-                    <p className="form-text mb-0 mt-2">
-                      El pago se registra en euros. Equivalente a bolívares:
-                      {" "}{paymentAmountInBolivares === null
-                        ? "calculando..."
-                        : `Bs. ${formatCurrency(paymentAmountInBolivares)}`}
-                      {exchangeRateLoading
-                        ? " Consultando tasa..."
-                        : exchangeRate
-                          ? ` Tasa actual: ${formatCurrency(exchangeRate)} Bs./€`
-                          : ""}
-                      {exchangeRateError && (
-                        <>
-                          {" "}{exchangeRateError}{" "}
-                          <button
-                            type="button"
-                            className="btn btn-link btn-sm p-0 align-baseline"
-                            onClick={() => setExchangeRateState(null)}
-                          >
-                            Reintentar
-                          </button>
-                        </>
-                      )}
-                    </p>
-                  )}
-                  </>
-                  ) : (
-                    <p className="form-text mb-0 mt-2">
-                      Puedes continuar sin registrar un pago ahora.
-                    </p>
-                  )}
-                </section>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rental-payment-summary mt-4">
+          <span>Total recibido</span>
+
+          <strong>
+            € {formatCurrency(currentPaymentInEuros)}
+          </strong>
+        </div>
+
+        <div className="rental-payment-balance mt-3">
+          <span>Saldo pendiente</span>
+
+          <strong>
+            {reservationData &&
+            confirmedPaymentsHaveUnsupportedCurrency
+              ? "No disponible"
+              : `€ ${formatCurrency(pendingBalance)}`}
+          </strong>
+        </div>
+
+        <p className="form-text mb-0 mt-2">
+          El pago se registra en euros.
+          Equivalente a bolívares:
+          {" "}
+          {paymentAmountInBolivares === null
+            ? "calculando..."
+            : `Bs. ${formatCurrency(paymentAmountInBolivares)}`}
+
+          {exchangeRateLoading
+            ? " Consultando tasa..."
+            : exchangeRate
+              ? ` Tasa actual: ${formatCurrency(exchangeRate)} Bs./€`
+              : ""}
+
+          {exchangeRateError && (
+            <>
+              {" "}
+              {exchangeRateError}
+              {" "}
+
+              <button
+                type="button"
+                className="btn btn-link btn-sm p-0 align-baseline"
+                onClick={() => setExchangeRateState(null)}
+              >
+                Reintentar
+              </button>
+            </>
+          )}
+        </p>
+
+        {currentPaymentInEuros > balanceBeforeCurrentPayment && (
+          <div
+            className="alert alert-danger mt-3 mb-0"
+            role="alert"
+          >
+            La suma de los pagos supera el saldo pendiente.
+          </div>
+        )}
+      </>
+    ) : (
+      <p className="form-text mb-0 mt-2">
+        Puedes continuar sin registrar pagos ahora.
+      </p>
+    )}
+  </section>
               )}
               </div>
 
