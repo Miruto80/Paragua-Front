@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -8,6 +8,7 @@ import {
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import GuestDataModal from "../../components/GuestModal.jsx";
+import ImageUploader from "../../components/ImageUploader.jsx";
 import api from "../../services/api.js";
 import { obtenerTasaEuro } from "../../utils/Tasa.js";
 import { formatearTelefonoVenezolano } from "../../utils/Telefono.js";
@@ -81,8 +82,6 @@ export default function ReservationCheckout() {
   const [copyMessage, setCopyMessage] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
   const [receiptError, setReceiptError] = useState("");
-  const [isDraggingReceipt, setIsDraggingReceipt] = useState(false);
-  const receiptInputRef = useRef(null);
 
   useEffect(() => {
     if (!payment.comprobante) {
@@ -576,82 +575,60 @@ export default function ReservationCheckout() {
 
                 <div className="reservation-field reservation-checkout-wide">
                   <span>Comprobante</span>
-                  <div
-                    className={`reservation-receipt-dropzone${isDraggingReceipt ? " is-dragging" : ""}${payment.comprobante ? " has-file" : ""}`}
-                    onDragEnter={(event) => {
-                      event.preventDefault();
-                      setIsDraggingReceipt(true);
-                    }}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDragLeave={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setIsDraggingReceipt(false);
-                      }
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      setIsDraggingReceipt(false);
-                      handleReceiptFile(event.dataTransfer.files?.[0]);
-                    }}
+                  <ImageUploader
+                    className={({ isDragActive }) => (
+                      `reservation-receipt-dropzone${isDragActive ? " is-dragging" : ""}${payment.comprobante ? " has-file" : ""}`
+                    )}
+                    onImageSelected={handleReceiptFile}
+                    onFileRejected={handleReceiptFile}
                     onPaste={handleReceiptPaste}
-                    tabIndex={0}
-                    aria-label="Zona para adjuntar o pegar el comprobante"
                   >
-                    {receiptPreview && payment.comprobante ? (
-                      <div className="reservation-receipt-preview">
-                        <img src={receiptPreview} alt="Vista previa del comprobante" />
-                        <p>
-                          <FontAwesomeIcon icon={faFileImage} />
-                          <span>{payment.comprobante.name}</span>
-                        </p>
-                      </div>
-                    ) : (
+                    {() => (
                       <>
-                        <FontAwesomeIcon
-                          className="reservation-receipt-upload-icon"
-                          icon={faCloudArrowUp}
-                          aria-hidden="true"
-                        />
-                        <p>Arrastra una imagen, pégala desde el portapapeles o selecciónala.</p>
-                        <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+                        {receiptPreview && payment.comprobante ? (
+                          <div className="reservation-receipt-preview">
+                            <img src={receiptPreview} alt="Vista previa del comprobante" />
+                            <p>
+                              <FontAwesomeIcon icon={faFileImage} />
+                              <span>{payment.comprobante.name}</span>
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <FontAwesomeIcon
+                              className="reservation-receipt-upload-icon"
+                              icon={faCloudArrowUp}
+                              aria-hidden="true"
+                            />
+                            <p>Arrastra una imagen, pégala desde el portapapeles o selecciónala.</p>
+                            <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+                          </>
+                        )}
+
+                        <div className="reservation-receipt-actions">
+                          <button
+                            className="reservation-receipt-select"
+                            type="button"
+                          >
+                            {payment.comprobante ? "Cambiar archivo" : "Seleccionar archivo"}
+                          </button>
+                          {payment.comprobante && (
+                            <button
+                              className="reservation-receipt-remove"
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setPayment((current) => ({ ...current, comprobante: null }));
+                              }}
+                            >
+                              <FontAwesomeIcon icon={faTrash} />
+                              Quitar
+                            </button>
+                          )}
+                        </div>
                       </>
                     )}
-
-                    <div className="reservation-receipt-actions">
-                      <button
-                        className="reservation-receipt-select"
-                        type="button"
-                        onClick={() => receiptInputRef.current?.click()}
-                      >
-                        {payment.comprobante ? "Cambiar archivo" : "Seleccionar archivo"}
-                      </button>
-                      {payment.comprobante && (
-                        <button
-                          className="reservation-receipt-remove"
-                          type="button"
-                          onClick={() => {
-                            setPayment((current) => ({ ...current, comprobante: null }));
-                            if (receiptInputRef.current) receiptInputRef.current.value = "";
-                          }}
-                        >
-                          <FontAwesomeIcon icon={faTrash} />
-                          Quitar
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <input
-                    ref={receiptInputRef}
-                    className="visually-hidden"
-                    type="file"
-                    name="comprobante"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(event) => {
-                      handleReceiptFile(event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                    aria-label="Seleccionar imagen del comprobante"
-                  />
+                  </ImageUploader>
                   {receiptError && (
                     <small className="reservation-receipt-error" role="alert">
                       {receiptError}

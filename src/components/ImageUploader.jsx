@@ -2,16 +2,26 @@
 import { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 
-export default function ImageUploader({ onImageSelected }) {
+export default function ImageUploader({
+  onImageSelected,
+  onFileRejected,
+  onPaste,
+  className,
+  children,
+}) {
   const [preview, setPreview] = useState(null);
 
-  const onDrop = useCallback((acceptedFiles) => {
+  const onDrop = useCallback((acceptedFiles, fileRejections) => {
     const file = acceptedFiles[0];
-    if (!file) return;
 
-    setPreview(URL.createObjectURL(file));
-    onImageSelected(file);
-  }, [onImageSelected]);
+    if (file) {
+      if (!children) setPreview(URL.createObjectURL(file));
+      onImageSelected(file);
+    }
+    if (fileRejections.length > 0) {
+      onFileRejected?.(fileRejections[0].file);
+    }
+  }, [children, onFileRejected, onImageSelected]);
 
   const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
@@ -34,21 +44,24 @@ export default function ImageUploader({ onImageSelected }) {
   return (
     <div>
       <div
-        {...getRootProps()}
-        className="border rounded p-4 text-center"
-        style={{
+        {...getRootProps({
+          className: typeof className === "function"
+            ? className({ isDragActive })
+            : className,
+          onPaste,
+          "aria-label": "Zona para adjuntar una imagen",
+        })}
+        style={!className ? {
           cursor: "pointer",
           background: isDragActive ? "#f0f0f0" : "#fafafa",
           borderStyle: "dashed"
-        }}
+        } : undefined}
       >
         <input {...getInputProps()} />
-        {preview ? (
-          <img
-            src={preview}
-            alt="Preview"
-            style={{ maxHeight: 150, borderRadius: 6 }}
-          />
+        {children ? (
+          children({ isDragActive })
+        ) : preview ? (
+          <img src={preview} alt="Preview" style={{ maxHeight: 150, borderRadius: 6 }} />
         ) : (
           <p className="mb-0 text-muted">
             {isDragActive
@@ -58,7 +71,7 @@ export default function ImageUploader({ onImageSelected }) {
         )}
       </div>
 
-      {fileRejections.length > 0 && (
+      {!children && fileRejections.length > 0 && (
         <p className="text-danger small mt-2">
           Archivo inválido. Solo JPG, PNG o WEBP, máximo 5MB.
         </p>
